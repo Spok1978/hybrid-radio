@@ -66,3 +66,15 @@ fp-info-cache
 *.erc
 *_sklib.py
 .history/
+
+# Платы: рабочие папки трассировки, рендеры и распечатки — пересоздаются конвейером
+hardware/kicad/*/route/
+hardware/kicad/*/render/
+hardware/kicad/*/plot/
+hardware/kicad/*/plot.pdf
+
+# Скрипты попыток разводки старой платы питания (2026-10-08), оставлены на диске
+hardware/skidl/debug_clr.py
+hardware/skidl/route_power_ai.py
+hardware/skidl/stitch_gnd_loop.py
+hardware/skidl/stitch_gnd_power.py
