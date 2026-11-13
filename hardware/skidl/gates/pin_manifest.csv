@@ -1,0 +1,82 @@
+ref;pin;pin_name;net;value;footprint;source
+# Манифест выводов: что на каком выводе должно быть. Проверяет pinout_parity.py.
+# Состояние: схема carrier.py на 2026-11-13 (до переноса HT7333 на плату питания
+# и замены HW-327 на стерео-модуль). Строки меняются вместе со схемой, отдельным коммитом.
+# Пустые value/footprint не проверяются. pin_name — справочно, в нетлисте SKiDL имён выводов нет.
+# Узлы HW-327 (A1, A2, C16-C21, J5, J6, J16, J17) не внесены: решением от 2026-11-13 они снимаются.
+#
+# --- плата питания
+Q1;1;G;Q1_GATE;IRF4905;Package_TO_SOT_THT:TO-220-3_Vertical;Infineon IRF4905PbF Rev 2.1 p.1
+Q1;2;D;12V_FUSED;;;Infineon IRF4905PbF Rev 2.1 p.1; сток к входу - carrier.py power_input
+Q1;3;S;+12V;;;Infineon IRF4905PbF Rev 2.1 p.1
+D1;1;K;+12V;1N4744A 15V;Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal;Vishay 85816 Rev 2.7 p.3; катод к истоку Q1
+D1;2;A;Q1_GATE;;;Vishay 85816 Rev 2.7 p.3
+D2;1;K;+12V;P6KE16A TVS;Diode_THT:D_DO-15_P12.70mm_Horizontal;Vishay 88369 p.1; катод к +12V
+D2;2;A;GND;;;Vishay 88369 p.1
+D3;1;K;GND;;LED_THT:LED_D3.0mm;символ Device:LED KiCad 10
+D3;2;A;LED_12V;;;символ Device:LED KiCad 10
+D4;1;K;GND;;LED_THT:LED_D3.0mm;символ Device:LED KiCad 10
+D4;2;A;LED_5V;;;символ Device:LED KiCad 10
+C1;1;+;+12V;470u 25V;Capacitor_THT:CP_Radial_D10.0mm_P5.00mm;docs/35 п.1; площадка 1 - плюс
+C1;2;-;GND;;;docs/35 п.1
+C4;1;+;+5V;470u 16V;Capacitor_THT:CP_Radial_D8.0mm_P3.50mm;docs/35 п.1
+C4;2;-;GND;;;docs/35 п.1
+R2;1;;+12V;39k;;docs/33 п.5; верхнее плечо PWR_SENSE
+R2;2;;PWR_SENSE;;;docs/33 п.5
+R3;1;;PWR_SENSE;12k;;docs/33 п.5; нижнее плечо PWR_SENSE
+R3;2;;GND;;;docs/33 п.5
+U1;1;IN+;+12V;WeAct-SY8205;hybrid-radio:WeAct-SY8205;make_footprints.py weact_sy8205; фото продавца
+U1;2;IN-;GND;;;make_footprints.py weact_sy8205
+U1;3;OUT+;+5V;;;make_footprints.py weact_sy8205
+U1;4;OUT-;GND;;;make_footprints.py weact_sy8205
+J2;1;VBUS;+5V;;;символ Connector:USB_A KiCad 10
+J2;4;GND;GND;;;символ Connector:USB_A KiCad 10
+J13;1;+12V;+12V;;;база промптов п.3А
+J13;2;GND;GND;;;база промптов п.3А
+J14;1;+5V;+5V;;;база промптов п.3А
+J14;2;GND;GND;;;база промптов п.3А
+J14;3;PWR_SENSE;PWR_SENSE;;;база промптов п.3А
+#
+# --- сигнальная плата
+U2;1;GND;GND;HT7333-A;;Holtek HT73xx Rev 1.80 p.2
+U2;2;VIN;LDO_IN;;;Holtek HT73xx Rev 1.80 p.2
+U2;3;VOUT;LDO_OUT;;;Holtek HT73xx Rev 1.80 p.2
+C6;1;+;LDO_IN;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;Holtek HT73xx Rev 1.80 p.5
+C6;2;-;GND;;;Holtek HT73xx Rev 1.80 p.5
+C8;1;+;LDO_OUT;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;Holtek HT73xx Rev 1.80 p.5
+C8;2;-;GND;;;Holtek HT73xx Rev 1.80 p.5
+U3;1;SDA;I2C_SDA;RRD-102;hybrid-radio:RRD-102;docs/33:129
+U3;2;SCL;I2C_SCL;;;docs/33:129
+U3;5;VCC;+3V3_FM;;;docs/33:129
+U3;6;GND;GND;;;docs/33:129
+U3;7;LOUT;RDA_LOUT;;;docs/33:129
+U3;8;ROUT;RDA_ROUT;;;docs/33:129
+U3;10;ANT;ANT;;;docs/33:129
+C10;1;+;RDA_LOUT;4u7 25V;;RDA5807M V1.1 табл. 4-1: на выходе 1,0-1,1 В, плюс к тюнеру
+C10;2;-;TUNER_L;;;carrier.py tuner
+C11;1;+;RDA_ROUT;4u7 25V;;RDA5807M V1.1 табл. 4-1
+C11;2;-;TUNER_R;;;carrier.py tuner
+U4;1;VIN;+5V;GY-PCM5102A;hybrid-radio:GY-PCM5102A;docs/33:130
+U4;2;GND;GND;;;docs/33:130
+U4;3;LCK;DAC_LCK;;;docs/33:130
+U4;4;DIN;DAC_DIN;;;docs/33:130
+U4;5;BCK;DAC_BCK;;;docs/33:130
+U4;7;L;DAC_L;;;docs/33:130
+U4;9;R;DAC_R;;;docs/33:130
+U5;7;SDA;I2C_SDA;MCP23017-CJMCU;hybrid-radio:MCP23017-CJMCU;docs/33:135
+U5;8;SCL;I2C_SCL;;;docs/33:135
+U5;9;GND;GND;;;docs/33:135
+U5;10;VCC;+3V3_ESP;;;docs/33:135
+U5;22;INTA;EXP_INT;;;docs/33:135; Microchip DS20001952D p.20-21
+U5;13;GPB0;BTN_P8;;;board_pins.h:203-213
+U5;14;GPB1;BTN_MODE;;;board_pins.h:203-213
+U5;23;GPA0;BTN_P1;;;docs/33:96
+RV1;1;CCW;SUM_L;10k 3296W;Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical;Bourns 3296 Rev 02/26 p.1
+RV1;2;WIPER;MIX_L;;;Bourns 3296 Rev 02/26 p.1
+RV1;3;CW;GND;;;Bourns 3296 Rev 02/26 p.1
+RV2;1;CCW;SUM_R;10k 3296W;;Bourns 3296 Rev 02/26 p.1
+RV2;2;WIPER;MIX_R;;;Bourns 3296 Rev 02/26 p.1
+RV2;3;CW;GND;;;Bourns 3296 Rev 02/26 p.1
+J15;1;+5V;+5V;;;база промптов п.3А
+J15;2;GND;GND;;;база промптов п.3А
+J15;3;PWR_SENSE;PWR_SENSE;;;база промптов п.3А

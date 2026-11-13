@@ -1,0 +1,4331 @@
+(export 
+  (version "D")
+  (design
+    (source "carrier.py")
+    (date "11/13/2026 03:00 PM")
+    (tool "SKiDL (2.3.0)")
+    (sheet
+      (number 1)
+      (name "/amp_channel1/")
+      (tstamps "/d6aaf9ed-df14-5d7d-8bb7-8818de4e02ef/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 2)
+      (name "/supply_5v1/")
+      (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 3)
+      (name "/power_input1/")
+      (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 4)
+      (name "/amp_channel2/")
+      (tstamps "/3b0b208c-cadd-5843-9bc4-086b7392e84b/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 5)
+      (name "/controls1/")
+      (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 6)
+      (name "/indication_signal1/")
+      (tstamps "/7f79dbd5-3d7c-53ef-8014-fc180e9c4b0f/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 7)
+      (name "/supply_3v3_tuner1/")
+      (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 8)
+      (name "/amp_mute1/")
+      (tstamps "/7fff63d1-5ba2-584f-8da2-09df906e2a5b/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 9)
+      (name "/ribbon1/")
+      (tstamps "/cd28a908-ed07-5bf7-8926-ca30abfbc38e/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 10)
+      (name "/mixer_channel2/")
+      (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 11)
+      (name "/tuner1/")
+      (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 12)
+      (name "/links_power1/")
+      (tstamps "/60048f56-cf3f-5785-85f4-d5c6886ad3d4/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 13)
+      (name "/")
+      (tstamps "/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 14)
+      (name "/expander1/")
+      (tstamps "/5b9084f9-a071-5137-bce8-3b61038b98df/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 15)
+      (name "/dac1/")
+      (tstamps "/82e6aa05-01ab-5aef-b2f4-90b019b1eeb2/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 16)
+      (name "/links_signal1/")
+      (tstamps "/5e73e380-8ce4-557f-af0b-9cadcc4d8a6c/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 17)
+      (name "/mixer_channel1/")
+      (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 18)
+      (name "/links_amp1/")
+      (tstamps "/5ea594c1-329c-5a21-8dc5-e1744f62756d/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value ""))))
+    (sheet
+      (number 19)
+      (name "/indication_power1/")
+      (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/")
+      (title_block
+        (title)
+        (company)
+        (rev)
+        (date)
+        (source "carrier.py")
+        (comment
+          (number "1")
+          (value ""))
+        (comment
+          (number "2")
+          (value ""))
+        (comment
+          (number "3")
+          (value ""))
+        (comment
+          (number "4")
+          (value ""))
+        (comment
+          (number "5")
+          (value ""))
+        (comment
+          (number "6")
+          (value ""))
+        (comment
+          (number "7")
+          (value ""))
+        (comment
+          (number "8")
+          (value ""))
+        (comment
+          (number "9")
+          (value "")))))
+  (components
+    (comp
+      (ref "#FLG1")
+      (value "PWR_FLAG")
+      (description "Special symbol for telling ERC where power comes from")
+      (footprint "")
+      (fields
+        (field
+          (name "Description") "Special symbol for telling ERC where power comes from")
+        (field
+          (name "Footprint"))
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "10TMUTBiAf")
+        (field
+          (name "SKiDL Line") "carrier.py:194"))
+      (libsource
+        (lib "power")
+        (part "PWR_FLAG"))
+      (sheetpath
+        (names "/supply_5v1/")
+        (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/"))
+      (component_classes)
+      (tstamps "8f32462f-f519-59e3-aece-f7f488f2a090"))
+    (comp
+      (ref "#FLG2")
+      (value "PWR_FLAG")
+      (description "Special symbol for telling ERC where power comes from")
+      (footprint "")
+      (fields
+        (field
+          (name "Description") "Special symbol for telling ERC where power comes from")
+        (field
+          (name "Footprint"))
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "BXviUG6w1v")
+        (field
+          (name "SKiDL Line") "carrier.py:194"))
+      (libsource
+        (lib "power")
+        (part "PWR_FLAG"))
+      (sheetpath
+        (names "/supply_5v1/")
+        (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/"))
+      (component_classes)
+      (tstamps "7455dc37-dd15-58b6-8353-9f1c5ebb7fa7"))
+    (comp
+      (ref "A1")
+      (value "HW-327")
+      (description "Amplifier TPA3118, HW-327 module, mono PBTL. Which MUTE pad is ground: verify with a meter")
+      (footprint "hybrid-radio:HW-327")
+      (fields
+        (field
+          (name "Description") "Amplifier TPA3118, HW-327 module, mono PBTL. Which MUTE pad is ground: verify with a meter")
+        (field
+          (name "Footprint") "hybrid-radio:HW-327")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "i1yLINg62H")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "HW-327"))
+      (sheetpath
+        (names "/amp_channel1/")
+        (tstamps "/d6aaf9ed-df14-5d7d-8bb7-8818de4e02ef/"))
+      (component_classes)
+      (tstamps "bff0efe8-cc5a-5ce3-9fed-27626a342b4e"))
+    (comp
+      (ref "A2")
+      (value "HW-327")
+      (description "Amplifier TPA3118, HW-327 module, mono PBTL. Which MUTE pad is ground: verify with a meter")
+      (footprint "hybrid-radio:HW-327")
+      (fields
+        (field
+          (name "Description") "Amplifier TPA3118, HW-327 module, mono PBTL. Which MUTE pad is ground: verify with a meter")
+        (field
+          (name "Footprint") "hybrid-radio:HW-327")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "skTnLbejSR")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "HW-327"))
+      (sheetpath
+        (names "/amp_channel2/")
+        (tstamps "/3b0b208c-cadd-5843-9bc4-086b7392e84b/"))
+      (component_classes)
+      (tstamps "a6a322fd-6638-57cb-baf1-5fbc92a331ac"))
+    (comp
+      (ref "C1")
+      (value "470u 25V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "UVNSMJL_MS")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "ef93a7e3-2386-5c75-8c33-adfca4f6758e"))
+    (comp
+      (ref "C10")
+      (value "4u7 25V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "LW3ITnbF1z")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/tuner1/")
+        (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/"))
+      (component_classes)
+      (tstamps "ea618479-1986-5ce5-a8c4-dcdae94b2817"))
+    (comp
+      (ref "C11")
+      (value "4u7 25V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Lr7t_8Gfyo")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/tuner1/")
+        (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/"))
+      (component_classes)
+      (tstamps "d95f5231-5483-56b9-98d3-9496b821bee9"))
+    (comp
+      (ref "C12")
+      (value "100p C0G")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "ss32x5ZQ8k")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/tuner1/")
+        (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/"))
+      (component_classes)
+      (tstamps "b2bc3521-a961-550f-b7db-d7bd8e7ffb3c"))
+    (comp
+      (ref "C13")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "9JTs11jVAH")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/dac1/")
+        (tstamps "/82e6aa05-01ab-5aef-b2f4-90b019b1eeb2/"))
+      (component_classes)
+      (tstamps "96a9ae3a-2554-588e-aacd-e67ba9c640e1"))
+    (comp
+      (ref "C14")
+      (value "3u3 film 63V")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "8JfquKZpu8")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/mixer_channel1/")
+        (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/"))
+      (component_classes)
+      (tstamps "7bfd98b3-4ccb-589b-aa64-59e79fc2ec29"))
+    (comp
+      (ref "C15")
+      (value "3u3 film 63V")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "9ZKPIXvvWw")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/mixer_channel1/")
+        (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/"))
+      (component_classes)
+      (tstamps "7212cc41-f22b-57bf-a324-f50d38f01764"))
+    (comp
+      (ref "C16")
+      (value "1000u 25V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Y_tFjs3BY6")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/amp_channel1/")
+        (tstamps "/d6aaf9ed-df14-5d7d-8bb7-8818de4e02ef/"))
+      (component_classes)
+      (tstamps "91343f34-99dd-58ff-b0b8-48c4fb6d2c15"))
+    (comp
+      (ref "C17")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "HREKJp_grl")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/amp_channel1/")
+        (tstamps "/d6aaf9ed-df14-5d7d-8bb7-8818de4e02ef/"))
+      (component_classes)
+      (tstamps "b796ac4b-64c0-564e-a145-d2840c2e4b7c"))
+    (comp
+      (ref "C18")
+      (value "3u3 film 63V")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Ix0eu8tpae")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/mixer_channel2/")
+        (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/"))
+      (component_classes)
+      (tstamps "8f0de177-833f-54a2-a1fc-a53559532314"))
+    (comp
+      (ref "C19")
+      (value "3u3 film 63V")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "oJC8coUHHE")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/mixer_channel2/")
+        (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/"))
+      (component_classes)
+      (tstamps "5ab7512d-e2e9-5b04-b4a6-3b27272b2d6c"))
+    (comp
+      (ref "C2")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "YMoAlO62R5")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "3c4552b1-5718-51b4-9a58-db3017b70dbc"))
+    (comp
+      (ref "C20")
+      (value "1000u 25V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "5dAFtO3k6l")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/amp_channel2/")
+        (tstamps "/3b0b208c-cadd-5843-9bc4-086b7392e84b/"))
+      (component_classes)
+      (tstamps "951d93a5-ee08-53db-b2da-9db9a0eebe7a"))
+    (comp
+      (ref "C21")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "qXrlt_cH_n")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/amp_channel2/")
+        (tstamps "/3b0b208c-cadd-5843-9bc4-086b7392e84b/"))
+      (component_classes)
+      (tstamps "29777409-7229-5335-b20f-7118008b04a2"))
+    (comp
+      (ref "C22")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "x6KInEGAW1")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/expander1/")
+        (tstamps "/5b9084f9-a071-5137-bce8-3b61038b98df/"))
+      (component_classes)
+      (tstamps "f2ded0a6-25f6-5c3a-9300-d8099520c883"))
+    (comp
+      (ref "C23")
+      (value "10n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "sXmr4dlzQr")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "b70a84c5-5b20-532b-bd27-5e6052aa77f9"))
+    (comp
+      (ref "C24")
+      (value "10n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "CPuklMWgiG")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "57d52fe1-5e3d-5810-9114-c2690a47fb34"))
+    (comp
+      (ref "C25")
+      (value "10n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "L2jlQsQyDl")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "4617a46f-ffb1-5c1a-b0ed-0b472c8aeed4"))
+    (comp
+      (ref "C26")
+      (value "10n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "UB3QvLaUUr")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "8ee2e766-2ce9-5860-b291-82b96c1493e1"))
+    (comp
+      (ref "C27")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "_yi7kLOAzy")
+        (field
+          (name "SKiDL Line") "carrier.py:257"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/tuner1/")
+        (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/"))
+      (component_classes)
+      (tstamps "8bf53805-26b8-5d5b-9983-a69a9e6bb403"))
+    (comp
+      (ref "C3")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "BGWxAtll4o")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "11121bb6-1ab0-5f27-872f-5b5fe0376d0d"))
+    (comp
+      (ref "C4")
+      (value "470u 16V")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "v4TepO5l1O")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/supply_5v1/")
+        (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/"))
+      (component_classes)
+      (tstamps "386a7de5-436f-5ddd-a934-9c51079a2052"))
+    (comp
+      (ref "C5")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "H8laoxyEM0")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/supply_5v1/")
+        (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/"))
+      (component_classes)
+      (tstamps "73162779-9d7d-531e-8c64-c3517597c455"))
+    (comp
+      (ref "C6")
+      (value "10u")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "A0s6iqGCUe")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "08e29e17-06f7-57e7-8f62-4f66ffd0739c"))
+    (comp
+      (ref "C7")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "5mYajakGCA")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "50ea2a07-f8e7-597c-a64b-ae18be4dcc33"))
+    (comp
+      (ref "C8")
+      (value "10u")
+      (description "Polarized capacitor")
+      (footprint "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+      (fields
+        (field
+          (name "Description") "Polarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "2BeRg9PvWr")
+        (field
+          (name "SKiDL Line") "carrier.py:85"))
+      (libsource
+        (lib "Device")
+        (part "C_Polarized"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "52249bca-c27c-5d8e-8121-0aa4b91810da"))
+    (comp
+      (ref "C9")
+      (value "100n")
+      (description "Unpolarized capacitor")
+      (footprint "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+      (fields
+        (field
+          (name "Description") "Unpolarized capacitor")
+        (field
+          (name "Footprint") "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Zdk0Qc8OkB")
+        (field
+          (name "SKiDL Line") "carrier.py:78"))
+      (libsource
+        (lib "Device")
+        (part "C"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "de8c544d-cbfd-550f-946d-8a780b7f275b"))
+    (comp
+      (ref "D1")
+      (value "1N4744A 15V")
+      (description "Zener diode")
+      (footprint "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Zener diode")
+        (field
+          (name "Footprint") "Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "mFelEuLPNm")
+        (field
+          (name "SKiDL Line") "carrier.py:153"))
+      (libsource
+        (lib "Device")
+        (part "D_Zener"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "581ec54e-cfda-59f7-9c77-819f957d4cab"))
+    (comp
+      (ref "D2")
+      (value "P6KE16A TVS")
+      (description "Zener diode")
+      (footprint "Diode_THT:D_DO-15_P12.70mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Zener diode")
+        (field
+          (name "Footprint") "Diode_THT:D_DO-15_P12.70mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "P18vz6nCEs")
+        (field
+          (name "SKiDL Line") "carrier.py:157"))
+      (libsource
+        (lib "Device")
+        (part "D_Zener"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "799eac61-0c7f-535d-aa63-b630cc4c7a72"))
+    (comp
+      (ref "D3")
+      (value "+12V green")
+      (description "Light emitting diode")
+      (footprint "LED_THT:LED_D3.0mm")
+      (fields
+        (field
+          (name "Description") "Light emitting diode")
+        (field
+          (name "Footprint") "LED_THT:LED_D3.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "xun2Y1XFtR")
+        (field
+          (name "SKiDL Line") "carrier.py:450"))
+      (libsource
+        (lib "Device")
+        (part "LED"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "de683c85-e55f-5081-af8a-53d9076189d8"))
+    (comp
+      (ref "D4")
+      (value "+5V green")
+      (description "Light emitting diode")
+      (footprint "LED_THT:LED_D3.0mm")
+      (fields
+        (field
+          (name "Description") "Light emitting diode")
+        (field
+          (name "Footprint") "LED_THT:LED_D3.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "LfnRO8STSs")
+        (field
+          (name "SKiDL Line") "carrier.py:450"))
+      (libsource
+        (lib "Device")
+        (part "LED"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "479275b5-dd8a-56cf-ae99-7539baec4f47"))
+    (comp
+      (ref "F1")
+      (value "T5A")
+      (description "Fuse")
+      (footprint "Fuse:Fuseholder_Clip-5x20mm_Bel_FC-203-22_Lateral_P17.80x5.00mm_D1.17mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Fuse")
+        (field
+          (name "Footprint") "Fuse:Fuseholder_Clip-5x20mm_Bel_FC-203-22_Lateral_P17.80x5.00mm_D1.17mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "dOFzaSJJzo")
+        (field
+          (name "SKiDL Line") "carrier.py:139"))
+      (libsource
+        (lib "Device")
+        (part "Fuse"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "e9e74e71-58a6-53f4-9e01-2d140956e6b6"))
+    (comp
+      (ref "FB1")
+      (value "bead")
+      (description "Ferrite bead")
+      (footprint "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1")
+      (fields
+        (field
+          (name "Description") "Ferrite bead")
+        (field
+          (name "Footprint") "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Qze9_GlxNB")
+        (field
+          (name "SKiDL Line") "carrier.py:204"))
+      (libsource
+        (lib "Device")
+        (part "FerriteBead"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "669d53c5-5528-581a-a0ea-ebc90e129adc"))
+    (comp
+      (ref "FB2")
+      (value "bead")
+      (description "Ferrite bead")
+      (footprint "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1")
+      (fields
+        (field
+          (name "Description") "Ferrite bead")
+        (field
+          (name "Footprint") "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "I6DJt4fhLz")
+        (field
+          (name "SKiDL Line") "carrier.py:220"))
+      (libsource
+        (lib "Device")
+        (part "FerriteBead"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "a9f8d677-9a8b-5760-b29a-60c00b6c8118"))
+    (comp
+      (ref "J1")
+      (value "12V 5.5x2.1")
+      (description "DC Barrel Jack with an internal switch")
+      (footprint "Connector_BarrelJack:BarrelJack_Horizontal")
+      (fields
+        (field
+          (name "Description") "DC Barrel Jack with an internal switch")
+        (field
+          (name "Footprint") "Connector_BarrelJack:BarrelJack_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "aS6IJR_I3x")
+        (field
+          (name "SKiDL Line") "carrier.py:131"))
+      (libsource
+        (lib "Connector")
+        (part "Barrel_Jack_Switch"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "4850c283-b112-540c-9939-02b871e3b773"))
+    (comp
+      (ref "J10")
+      (value "EC11")
+      (description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "tUZQN61aIQ")
+        (field
+          (name "SKiDL Line") "carrier.py:389"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x05"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "bf2b7d08-8508-5a77-b96b-b52b7efe61eb"))
+    (comp
+      (ref "J11")
+      (value "BTN PWR")
+      (description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "qlSqzDnbMC")
+        (field
+          (name "SKiDL Line") "carrier.py:399"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x02"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "c5145571-ed75-5098-ae9f-11f079eb8ab0"))
+    (comp
+      (ref "J12")
+      (value "PRESETS 5-8 + MODE")
+      (description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-0.25sqmm_1x06_P4.2mm_D0.65mm_OD1.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x06_P4.2mm_D0.65mm_OD1.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "cFYi8RzPwl")
+        (field
+          (name "SKiDL Line") "carrier.py:376"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x06"))
+      (sheetpath
+        (names "/expander1/")
+        (tstamps "/5b9084f9-a071-5137-bce8-3b61038b98df/"))
+      (component_classes)
+      (tstamps "fcb6db49-845f-58a6-b1ce-e5c5ce989c6f"))
+    (comp
+      (ref "J13")
+      (value "12V to AMP")
+      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "9widr5OwGO")
+        (field
+          (name "SKiDL Line") "carrier.py:476"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x02"))
+      (sheetpath
+        (names "/links_power1/")
+        (tstamps "/60048f56-cf3f-5785-85f4-d5c6886ad3d4/"))
+      (component_classes)
+      (tstamps "3aa3e15a-d4ab-50e7-b6e5-a49c17f476f5"))
+    (comp
+      (ref "J14")
+      (value "5V to SIGNAL")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "GHsibzffki")
+        (field
+          (name "SKiDL Line") "carrier.py:479"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x03"))
+      (sheetpath
+        (names "/links_power1/")
+        (tstamps "/60048f56-cf3f-5785-85f4-d5c6886ad3d4/"))
+      (component_classes)
+      (tstamps "e2d14467-2523-5fc3-907f-828002f2a006"))
+    (comp
+      (ref "J15")
+      (value "5V IN")
+      (description "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "lGHKN4ue2X")
+        (field
+          (name "SKiDL Line") "carrier.py:489"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x03"))
+      (sheetpath
+        (names "/links_signal1/")
+        (tstamps "/5e73e380-8ce4-557f-af0b-9cadcc4d8a6c/"))
+      (component_classes)
+      (tstamps "84b6b655-3712-5fca-bfd3-94883220e7c6"))
+    (comp
+      (ref "J16")
+      (value "TO AMPS")
+      (description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-0.25sqmm_1x06_P4.2mm_D0.65mm_OD1.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x06_P4.2mm_D0.65mm_OD1.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "RzQ0AsnI90")
+        (field
+          (name "SKiDL Line") "carrier.py:493"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x06"))
+      (sheetpath
+        (names "/links_signal1/")
+        (tstamps "/5e73e380-8ce4-557f-af0b-9cadcc4d8a6c/"))
+      (component_classes)
+      (tstamps "b6ce1901-93fd-511a-a567-eab704455516"))
+    (comp
+      (ref "J17")
+      (value "12V IN")
+      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "n8kGl2cXrR")
+        (field
+          (name "SKiDL Line") "carrier.py:503"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x02"))
+      (sheetpath
+        (names "/links_amp1/")
+        (tstamps "/5ea594c1-329c-5a21-8dc5-e1744f62756d/"))
+      (component_classes)
+      (tstamps "e2d7b0a7-b346-56e8-86af-81f65dbc406a"))
+    (comp
+      (ref "J2")
+      (value "5V to P4 USB-C")
+      (description "USB Type A connector")
+      (footprint "Connector_USB:USB_A_Molex_67643_Horizontal")
+      (fields
+        (field
+          (name "Description") "USB Type A connector")
+        (field
+          (name "Footprint") "Connector_USB:USB_A_Molex_67643_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Na3djq3y1j")
+        (field
+          (name "SKiDL Line") "carrier.py:184"))
+      (libsource
+        (lib "Connector")
+        (part "USB_A"))
+      (sheetpath
+        (names "/supply_5v1/")
+        (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/"))
+      (component_classes)
+      (tstamps "1e52d227-8939-5ae8-8dcf-f6dafbfb528c"))
+    (comp
+      (ref "J3")
+      (value "to P4 J3")
+      (description "Generic connector, double row, 02x20, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, double row, 02x20, odd/even pin numbering scheme (row 1 odd numbers, row 2 even numbers), script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "6M3YWrcF9c")
+        (field
+          (name "SKiDL Line") "carrier.py:413"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_02x20_Odd_Even"))
+      (sheetpath
+        (names "/ribbon1/")
+        (tstamps "/cd28a908-ed07-5bf7-8926-ca30abfbc38e/"))
+      (component_classes)
+      (tstamps "60d5cf8c-c7d0-597d-a962-c3ab4f629035"))
+    (comp
+      (ref "J4")
+      (value "ANT")
+      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "i3DWsbinkN")
+        (field
+          (name "SKiDL Line") "carrier.py:266"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x02"))
+      (sheetpath
+        (names "/tuner1/")
+        (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/"))
+      (component_classes)
+      (tstamps "836e5b2a-5d65-55af-a091-335f4e872ee0"))
+    (comp
+      (ref "J5")
+      (value "SPK L")
+      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "RwCZUHN8yM")
+        (field
+          (name "SKiDL Line") "carrier.py:325"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x02"))
+      (sheetpath
+        (names "/amp_channel1/")
+        (tstamps "/d6aaf9ed-df14-5d7d-8bb7-8818de4e02ef/"))
+      (component_classes)
+      (tstamps "6a75259f-b3f4-549b-a5ce-37b2bd5b9cb6"))
+    (comp
+      (ref "J6")
+      (value "SPK R")
+      (description "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Generic screw terminal, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "ng4OVJIDEg")
+        (field
+          (name "SKiDL Line") "carrier.py:325"))
+      (libsource
+        (lib "Connector")
+        (part "Screw_Terminal_01x02"))
+      (sheetpath
+        (names "/amp_channel2/")
+        (tstamps "/3b0b208c-cadd-5843-9bc4-086b7392e84b/"))
+      (component_classes)
+      (tstamps "f13e9297-b6e3-5f69-a44b-887cb13cd6a8"))
+    (comp
+      (ref "J7")
+      (value "PRESETS 1-4")
+      (description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "KCLZEnyVCr")
+        (field
+          (name "SKiDL Line") "carrier.py:376"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x05"))
+      (sheetpath
+        (names "/expander1/")
+        (tstamps "/5b9084f9-a071-5137-bce8-3b61038b98df/"))
+      (component_classes)
+      (tstamps "f044d164-d8e9-591c-ad6a-4d87a65e4fb0"))
+    (comp
+      (ref "J8")
+      (value "SPARE")
+      (description "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "NHsaKiMBdO")
+        (field
+          (name "SKiDL Line") "carrier.py:403"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x06"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "0d9f1326-85b4-533f-bf9e-8270457f3002"))
+    (comp
+      (ref "J9")
+      (value "EC11")
+      (description "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+      (footprint "Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm")
+      (fields
+        (field
+          (name "Description") "Generic connector, single row, 01x05, script generated (kicad-library-utils/schlib/autogen/connector/)")
+        (field
+          (name "Footprint") "Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "K4WLEi8Qfc")
+        (field
+          (name "SKiDL Line") "carrier.py:389"))
+      (libsource
+        (lib "Connector_Generic")
+        (part "Conn_01x05"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "9e8b6d85-9d89-5dd7-823c-53ba4af719f4"))
+    (comp
+      (ref "L1")
+      (value "10uH 3A")
+      (description "Inductor")
+      (footprint "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07P")
+      (fields
+        (field
+          (name "Description") "Inductor")
+        (field
+          (name "Footprint") "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07P")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "62YfTTe2Es")
+        (field
+          (name "SKiDL Line") "carrier.py:201"))
+      (libsource
+        (lib "Device")
+        (part "L"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "7becf324-cdde-59e0-9ed2-6b09030ddddd"))
+    (comp
+      (ref "Q1")
+      (value "IRF4905")
+      (description "-74A Id, -55V Vds, Single P-Channel HEXFET Power MOSFET, 20mOhm Ron, TO-220AB")
+      (footprint "Package_TO_SOT_THT:TO-220-3_Vertical")
+      (fields
+        (field
+          (name "Description") "-74A Id, -55V Vds, Single P-Channel HEXFET Power MOSFET, 20mOhm Ron, TO-220AB")
+        (field
+          (name "Footprint") "Package_TO_SOT_THT:TO-220-3_Vertical")
+        (field
+          (name "Datasheet") "http://www.infineon.com/dgdl/irf4905.pdf?fileId=5546d462533600a4015355e32165197c")
+        (field
+          (name "SKiDL Tag") "hzcePjhDyU")
+        (field
+          (name "SKiDL Line") "carrier.py:148"))
+      (libsource
+        (lib "Transistor_FET")
+        (part "IRF4905"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "21210680-73e0-51bc-93db-7c93d03e6374"))
+    (comp
+      (ref "R1")
+      (value "100k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "LD7SUKe_XK")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "6333dcfe-456a-5a9a-99ea-ae25d7e31578"))
+    (comp
+      (ref "R10")
+      (value "1k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "DbSjUi54eC")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/mixer_channel2/")
+        (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/"))
+      (component_classes)
+      (tstamps "24dcc36d-2c59-5f6f-9e10-edbe28cb74c5"))
+    (comp
+      (ref "R11")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "aZjd7BhacL")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/mixer_channel2/")
+        (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/"))
+      (component_classes)
+      (tstamps "9e30174e-20b5-5ed2-b854-309edc5f2130"))
+    (comp
+      (ref "R12")
+      (value "100k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "V_oROIOa4V")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/mixer_channel2/")
+        (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/"))
+      (component_classes)
+      (tstamps "9d53915f-e702-59ce-bed4-948da0079dab"))
+    (comp
+      (ref "R13")
+      (value "1k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "UyP0vcPHdx")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/amp_mute1/")
+        (tstamps "/7fff63d1-5ba2-584f-8da2-09df906e2a5b/"))
+      (component_classes)
+      (tstamps "bc0c6111-52cc-551f-95de-7bcb90f1d1d6"))
+    (comp
+      (ref "R14")
+      (value "100k (SDZ)")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "ezJyop56US")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/amp_mute1/")
+        (tstamps "/7fff63d1-5ba2-584f-8da2-09df906e2a5b/"))
+      (component_classes)
+      (tstamps "9d77af3c-d1cf-55cb-b82d-d5988487a1da"))
+    (comp
+      (ref "R15")
+      (value "100k (MUTE)")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "1xASYxsZ3L")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/amp_mute1/")
+        (tstamps "/7fff63d1-5ba2-584f-8da2-09df906e2a5b/"))
+      (component_classes)
+      (tstamps "312ee23a-592c-503d-a1f2-6b04e5b1d562"))
+    (comp
+      (ref "R16")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "aDKY9v4yWH")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "76e479ac-5512-5633-bbba-9e5e917b19e0"))
+    (comp
+      (ref "R17")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "NtkWt7by5d")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "c5543f20-2408-5fdb-a428-7ecef3f983e2"))
+    (comp
+      (ref "R18")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Y_1iExlLwD")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "09e152e7-4a32-5c85-b920-256e7502d538"))
+    (comp
+      (ref "R19")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "oAWlJmJ0nn")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/controls1/")
+        (tstamps "/bf94eb5c-6a2a-5fb1-8bd2-2ba224ac63e9/"))
+      (component_classes)
+      (tstamps "3b3c8409-e645-50cb-9b68-0401951c8420"))
+    (comp
+      (ref "R2")
+      (value "39k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "nhK5sMpFwS")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "62ca6094-d177-5a0f-8ff7-c9eebb6c7580"))
+    (comp
+      (ref "R20")
+      (value "2k2")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "uLW12XrwXQ")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "28fe9c60-1539-521a-bcfc-fd7b1d441158"))
+    (comp
+      (ref "R21")
+      (value "1k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "vqrZtvtvJv")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "ea1eda5b-611a-5429-aae1-516c0c16f9c2"))
+    (comp
+      (ref "R3")
+      (value "12k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "gaiPo_Utkf")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/power_input1/")
+        (tstamps "/e097af4a-6c7f-5014-a6e4-a6e70e0151af/"))
+      (component_classes)
+      (tstamps "2b16eb82-a7dd-5918-b058-5936e10512c4"))
+    (comp
+      (ref "R4")
+      (value "47")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "5vWlE6hQ4w")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/dac1/")
+        (tstamps "/82e6aa05-01ab-5aef-b2f4-90b019b1eeb2/"))
+      (component_classes)
+      (tstamps "a43ec01d-0e20-5e27-b53d-179e13130a56"))
+    (comp
+      (ref "R5")
+      (value "47")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "CSFkMyAVQQ")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/dac1/")
+        (tstamps "/82e6aa05-01ab-5aef-b2f4-90b019b1eeb2/"))
+      (component_classes)
+      (tstamps "b54e6c0a-d282-52e7-9ec6-ad74925eb994"))
+    (comp
+      (ref "R6")
+      (value "47")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "w3g7NcdfAT")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/dac1/")
+        (tstamps "/82e6aa05-01ab-5aef-b2f4-90b019b1eeb2/"))
+      (component_classes)
+      (tstamps "1c62939d-275a-55e5-96b0-6cc156594acf"))
+    (comp
+      (ref "R7")
+      (value "1k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "IgaweNQ7Um")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/mixer_channel1/")
+        (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/"))
+      (component_classes)
+      (tstamps "946f9990-0f4e-5cf2-9338-da681345c8e2"))
+    (comp
+      (ref "R8")
+      (value "10k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Hih5pkdyTy")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/mixer_channel1/")
+        (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/"))
+      (component_classes)
+      (tstamps "88d3a6c8-7ca1-57ff-9f34-0c6612b8cd4a"))
+    (comp
+      (ref "R9")
+      (value "100k")
+      (description "Resistor")
+      (footprint "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+      (fields
+        (field
+          (name "Description") "Resistor")
+        (field
+          (name "Footprint") "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "fLraZIATQM")
+        (field
+          (name "SKiDL Line") "carrier.py:71"))
+      (libsource
+        (lib "Device")
+        (part "R"))
+      (sheetpath
+        (names "/mixer_channel1/")
+        (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/"))
+      (component_classes)
+      (tstamps "1b03ed7c-cb95-5cb3-8018-67742aa7c506"))
+    (comp
+      (ref "RV1")
+      (value "10k 3296W")
+      (description "Trim-potentiometer")
+      (footprint "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical")
+      (fields
+        (field
+          (name "Description") "Trim-potentiometer")
+        (field
+          (name "Footprint") "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "PPF1WOkMcS")
+        (field
+          (name "SKiDL Line") "carrier.py:302"))
+      (libsource
+        (lib "Device")
+        (part "R_Potentiometer_Trim"))
+      (sheetpath
+        (names "/mixer_channel1/")
+        (tstamps "/dfd39cf4-91e0-5cf5-9ce2-c40f7a86108f/"))
+      (component_classes)
+      (tstamps "c9fd90bd-cd02-5f41-b9b8-d5e1f944b7f8"))
+    (comp
+      (ref "RV2")
+      (value "10k 3296W")
+      (description "Trim-potentiometer")
+      (footprint "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical")
+      (fields
+        (field
+          (name "Description") "Trim-potentiometer")
+        (field
+          (name "Footprint") "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "jtb49uKxkD")
+        (field
+          (name "SKiDL Line") "carrier.py:302"))
+      (libsource
+        (lib "Device")
+        (part "R_Potentiometer_Trim"))
+      (sheetpath
+        (names "/mixer_channel2/")
+        (tstamps "/2583f46d-f9e7-55bb-a180-45f0830c9936/"))
+      (component_classes)
+      (tstamps "9ff97953-c934-5679-a0a9-a5edccddb194"))
+    (comp
+      (ref "TP1")
+      (value "+12V")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "gCmzfKSXaS")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "fba7b640-d36f-5cb5-9fa8-5242dc54dd38"))
+    (comp
+      (ref "TP2")
+      (value "+5V")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "qdOVCM1lcK")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "3fb7a6e2-4384-507c-8c50-ae3dec3b0425"))
+    (comp
+      (ref "TP3")
+      (value "GND")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "wcgvPKQDM8")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_power1/")
+        (tstamps "/716f360a-2a9c-5146-8bcb-23254b05046f/"))
+      (component_classes)
+      (tstamps "8d7ebaaf-bb6d-5299-926c-12f9649211ee"))
+    (comp
+      (ref "TP4")
+      (value "+3V3_FM")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "NGXJJytjbh")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_signal1/")
+        (tstamps "/7f79dbd5-3d7c-53ef-8014-fc180e9c4b0f/"))
+      (component_classes)
+      (tstamps "280d5b57-3c82-57e8-886a-4d263040dcde"))
+    (comp
+      (ref "TP5")
+      (value "PWR_SENSE")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "2munXzhWzM")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_signal1/")
+        (tstamps "/7f79dbd5-3d7c-53ef-8014-fc180e9c4b0f/"))
+      (component_classes)
+      (tstamps "fa5c1842-ce26-5bc5-97d3-d3e99f5d27fc"))
+    (comp
+      (ref "TP6")
+      (value "SUM_L")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Ykdxt1AaPm")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_signal1/")
+        (tstamps "/7f79dbd5-3d7c-53ef-8014-fc180e9c4b0f/"))
+      (component_classes)
+      (tstamps "38a8c6be-39bd-56c0-a794-30a1f40709a7"))
+    (comp
+      (ref "TP7")
+      (value "SUM_R")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "K7heTLeF3m")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_signal1/")
+        (tstamps "/7f79dbd5-3d7c-53ef-8014-fc180e9c4b0f/"))
+      (component_classes)
+      (tstamps "17741072-ab53-56ba-a662-12a394a4b1bd"))
+    (comp
+      (ref "TP8")
+      (value "GND")
+      (description "test point")
+      (footprint "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+      (fields
+        (field
+          (name "Description") "test point")
+        (field
+          (name "Footprint") "TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "Ui6z8b2DEo")
+        (field
+          (name "SKiDL Line") "carrier.py:438"))
+      (libsource
+        (lib "Connector")
+        (part "TestPoint"))
+      (sheetpath
+        (names "/indication_signal1/")
+        (tstamps "/7f79dbd5-3d7c-53ef-8014-fc180e9c4b0f/"))
+      (component_classes)
+      (tstamps "5e94e955-1b08-5c1c-90c0-c0460f87664d"))
+    (comp
+      (ref "U1")
+      (value "WeAct-SY8205")
+      (description "Synchronous buck WeAct SY8205, 7-30 V in, 5 V 5 A out")
+      (footprint "hybrid-radio:WeAct-SY8205")
+      (fields
+        (field
+          (name "Description") "Synchronous buck WeAct SY8205, 7-30 V in, 5 V 5 A out")
+        (field
+          (name "Footprint") "hybrid-radio:WeAct-SY8205")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "WYsacEmMZW")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "WeAct-SY8205"))
+      (sheetpath
+        (names "/supply_5v1/")
+        (tstamps "/71387afe-a3fe-5068-81c2-7a080a2dd17a/"))
+      (component_classes)
+      (tstamps "9076429d-48f4-52f9-bf6e-f04670171874"))
+    (comp
+      (ref "U2")
+      (value "HT7333-A")
+      (description "LDO 3.3 V 250 mA, TO-92. Pins per Holtek HT73XX datasheet rev. 1.30, Pin Assignment, TO-92 front view: 1 GND, 2 VIN, 3 VOUT")
+      (footprint "Package_TO_SOT_THT:TO-92_Inline_Wide")
+      (fields
+        (field
+          (name "Description") "LDO 3.3 V 250 mA, TO-92. Pins per Holtek HT73XX datasheet rev. 1.30, Pin Assignment, TO-92 front view: 1 GND, 2 VIN, 3 VOUT")
+        (field
+          (name "Footprint") "Package_TO_SOT_THT:TO-92_Inline_Wide")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "MJFJM8N3aN")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "HT7333-A"))
+      (sheetpath
+        (names "/supply_3v3_tuner1/")
+        (tstamps "/8c8dee02-0f27-5fa8-b521-ea4e15ce5c2b/"))
+      (component_classes)
+      (tstamps "881fe3d1-d6cb-5d9a-99ed-1baeee3b6206"))
+    (comp
+      (ref "U3")
+      (value "RRD-102")
+      (description "FM tuner RDA5807M, RRD-102 V2.0 module, castellated 2.0 mm pitch. Pinout: JLCEDA/EasyEDA official library, LCSC C9900205627")
+      (footprint "hybrid-radio:RRD-102")
+      (fields
+        (field
+          (name "Description") "FM tuner RDA5807M, RRD-102 V2.0 module, castellated 2.0 mm pitch. Pinout: JLCEDA/EasyEDA official library, LCSC C9900205627")
+        (field
+          (name "Footprint") "hybrid-radio:RRD-102")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "P6fmgAt1e6")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "RRD-102"))
+      (sheetpath
+        (names "/tuner1/")
+        (tstamps "/98acc3cf-e4a4-5edc-b377-e3ab8e88481b/"))
+      (component_classes)
+      (tstamps "7da66cde-a6dc-5882-b775-28f6098fb2da"))
+    (comp
+      (ref "U4")
+      (value "GY-PCM5102A")
+      (description "DAC PCM5102A, GY-PCM5102A module (TZT). Pins 1-6: I2S row, 7-15: output/config row; names 11-15 read from the back side")
+      (footprint "hybrid-radio:GY-PCM5102A")
+      (fields
+        (field
+          (name "Description") "DAC PCM5102A, GY-PCM5102A module (TZT). Pins 1-6: I2S row, 7-15: output/config row; names 11-15 read from the back side")
+        (field
+          (name "Footprint") "hybrid-radio:GY-PCM5102A")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "YLsYYS2gqv")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "GY-PCM5102A"))
+      (sheetpath
+        (names "/dac1/")
+        (tstamps "/82e6aa05-01ab-5aef-b2f4-90b019b1eeb2/"))
+      (component_classes)
+      (tstamps "c400c533-5560-5504-bd91-6aa5cce4634c"))
+    (comp
+      (ref "U5")
+      (value "MCP23017-CJMCU")
+      (description "I/O expander MCP23017, CJMCU module. 1-10: single row, 11-20: column B of the double row, 21-30: column A. Which column is at the edge: verify on the module")
+      (footprint "hybrid-radio:MCP23017-CJMCU")
+      (fields
+        (field
+          (name "Description") "I/O expander MCP23017, CJMCU module. 1-10: single row, 11-20: column B of the double row, 21-30: column A. Which column is at the edge: verify on the module")
+        (field
+          (name "Footprint") "hybrid-radio:MCP23017-CJMCU")
+        (field
+          (name "Datasheet"))
+        (field
+          (name "SKiDL Tag") "QDf0_j8369")
+        (field
+          (name "SKiDL Line") "carrier.py:92"))
+      (libsource
+        (lib "hybrid-radio")
+        (part "MCP23017-CJMCU"))
+      (sheetpath
+        (names "/expander1/")
+        (tstamps "/5b9084f9-a071-5137-bce8-3b61038b98df/"))
+      (component_classes)
+      (tstamps "5d08fd5d-f1e2-5bee-980b-b1991e3dcc0f")))
+  (nets
+    (net
+      (code 1)
+      (name "+12V")
+      (class "Default")
+      (node
+        (ref "A1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "A2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C16")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C17")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C20")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C21")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J13")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J17")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R20")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 2)
+      (name "+12V_IN")
+      (class "Default")
+      (node
+        (ref "F1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 3)
+      (name "+3V3_ESP")
+      (class "Default")
+      (node
+        (ref "C22")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "18")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R15")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R16")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R17")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R18")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R19")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 4)
+      (name "+3V3_FM")
+      (class "Default")
+      (node
+        (ref "C27")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "FB2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP4")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "5")
+        (pintype "PASSIVE")))
+    (net
+      (code 5)
+      (name "+5V")
+      (class "Default")
+      (node
+        (ref "#FLG1")
+        (pin "1")
+        (pintype "POWER-OUT"))
+      (node
+        (ref "C13")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C4")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J14")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J15")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "1")
+        (pintype "POWER-IN"))
+      (node
+        (ref "L1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R21")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 6)
+      (name "+5V_FILT")
+      (class "Default")
+      (node
+        (ref "FB1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "L1")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 7)
+      (name "12V_FUSED")
+      (class "Default")
+      (node
+        (ref "F1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 8)
+      (name "AMP_L_INN")
+      (class "Default")
+      (node
+        (ref "A1")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C15")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J16")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 9)
+      (name "AMP_L_INP")
+      (class "Default")
+      (node
+        (ref "A1")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C14")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J16")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 10)
+      (name "AMP_R_INN")
+      (class "Default")
+      (node
+        (ref "A2")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C19")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J16")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 11)
+      (name "AMP_R_INP")
+      (class "Default")
+      (node
+        (ref "A2")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C18")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J16")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 12)
+      (name "AMP_SD")
+      (class "Default")
+      (node
+        (ref "A1")
+        (pin "7")
+        (pintype "PASSIVE"))
+      (node
+        (ref "A2")
+        (pin "7")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J16")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R13")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R14")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R15")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 13)
+      (name "AMP_SD_GPIO49")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "32")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R13")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 14)
+      (name "ANT")
+      (class "Default")
+      (node
+        (ref "C12")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "10")
+        (pintype "PASSIVE")))
+    (net
+      (code 15)
+      (name "ANT_IN")
+      (class "Default")
+      (node
+        (ref "C12")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 16)
+      (name "BTN_MODE")
+      (class "Default")
+      (node
+        (ref "J12")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "14")
+        (pintype "PASSIVE")))
+    (net
+      (code 17)
+      (name "BTN_P1")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "23")
+        (pintype "PASSIVE")))
+    (net
+      (code 18)
+      (name "BTN_P2")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "24")
+        (pintype "PASSIVE")))
+    (net
+      (code 19)
+      (name "BTN_P3")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "25")
+        (pintype "PASSIVE")))
+    (net
+      (code 20)
+      (name "BTN_P4")
+      (class "Default")
+      (node
+        (ref "J7")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "26")
+        (pintype "PASSIVE")))
+    (net
+      (code 21)
+      (name "BTN_P5")
+      (class "Default")
+      (node
+        (ref "J12")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "27")
+        (pintype "PASSIVE")))
+    (net
+      (code 22)
+      (name "BTN_P6")
+      (class "Default")
+      (node
+        (ref "J12")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "28")
+        (pintype "PASSIVE")))
+    (net
+      (code 23)
+      (name "BTN_P7")
+      (class "Default")
+      (node
+        (ref "J12")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "29")
+        (pintype "PASSIVE")))
+    (net
+      (code 24)
+      (name "BTN_P8")
+      (class "Default")
+      (node
+        (ref "J12")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "13")
+        (pintype "PASSIVE")))
+    (net
+      (code 25)
+      (name "BTN_PWR")
+      (class "Default")
+      (node
+        (ref "J11")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "12")
+        (pintype "PASSIVE")))
+    (net
+      (code 26)
+      (name "DAC_A3V3")
+      (class "Default")
+      (node
+        (ref "U4")
+        (pin "11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "13")
+        (pintype "PASSIVE")))
+    (net
+      (code 27)
+      (name "DAC_BCK")
+      (class "Default")
+      (node
+        (ref "R4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "5")
+        (pintype "PASSIVE")))
+    (net
+      (code 28)
+      (name "DAC_DIN")
+      (class "Default")
+      (node
+        (ref "R6")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 29)
+      (name "DAC_L")
+      (class "Default")
+      (node
+        (ref "R8")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "7")
+        (pintype "PASSIVE")))
+    (net
+      (code 30)
+      (name "DAC_LCK")
+      (class "Default")
+      (node
+        (ref "R5")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 31)
+      (name "DAC_R")
+      (class "Default")
+      (node
+        (ref "R11")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "9")
+        (pintype "PASSIVE")))
+    (net
+      (code 32)
+      (name "ENC1_A")
+      (class "Default")
+      (node
+        (ref "C23")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "15")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J9")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R16")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 33)
+      (name "ENC1_B")
+      (class "Default")
+      (node
+        (ref "C24")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "17")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J9")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R17")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 34)
+      (name "ENC1_SW")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "16")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J9")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 35)
+      (name "ENC2_A")
+      (class "Default")
+      (node
+        (ref "C25")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J10")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "20")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R18")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 36)
+      (name "ENC2_B")
+      (class "Default")
+      (node
+        (ref "C26")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J10")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "22")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R19")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 37)
+      (name "ENC2_SW")
+      (class "Default")
+      (node
+        (ref "J10")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "24")
+        (pintype "PASSIVE")))
+    (net
+      (code 38)
+      (name "EXP_INT")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "31")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "22")
+        (pintype "PASSIVE")))
+    (net
+      (code 39)
+      (name "GND")
+      (class "Default")
+      (node
+        (ref "#FLG2")
+        (pin "1")
+        (pintype "POWER-OUT"))
+      (node
+        (ref "A1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "A1")
+        (pin "8")
+        (pintype "PASSIVE"))
+      (node
+        (ref "A2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "A2")
+        (pin "8")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C13")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C15")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C16")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C17")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C19")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C20")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C21")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C22")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C23")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C24")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C25")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C26")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C27")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C5")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C6")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C7")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C8")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C9")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "D4")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J10")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J10")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J11")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J12")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J13")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J14")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J15")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J16")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J17")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J2")
+        (pin "4")
+        (pintype "POWER-IN"))
+      (node
+        (ref "J2")
+        (pin "SH")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "13")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "19")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "26")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "29")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "33")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "40")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J7")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J9")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J9")
+        (pin "5")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R12")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R14")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R9")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "RV1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "RV2")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP8")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U1")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "10")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "12")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "14")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "15")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U4")
+        (pin "8")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "21")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "9")
+        (pintype "PASSIVE")))
+    (net
+      (code 40)
+      (name "I2C_SCL")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "6")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "8")
+        (pintype "PASSIVE")))
+    (net
+      (code 41)
+      (name "I2C_SDA")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U5")
+        (pin "7")
+        (pintype "PASSIVE")))
+    (net
+      (code 42)
+      (name "I2S_BCK")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "35")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R4")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 43)
+      (name "I2S_DIN")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "39")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R6")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 44)
+      (name "I2S_LRCK")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "37")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R5")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 45)
+      (name "LDO_IN")
+      (class "Default")
+      (node
+        (ref "C6")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C7")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "FB1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 46)
+      (name "LDO_OUT")
+      (class "Default")
+      (node
+        (ref "C8")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "C9")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "FB2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U2")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 47)
+      (name "LED_12V")
+      (class "Default")
+      (node
+        (ref "D3")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R20")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 48)
+      (name "LED_5V")
+      (class "Default")
+      (node
+        (ref "D4")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R21")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 49)
+      (name "MIX_L")
+      (class "Default")
+      (node
+        (ref "C14")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "RV1")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 50)
+      (name "MIX_R")
+      (class "Default")
+      (node
+        (ref "C18")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "RV2")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 51)
+      (name "PWR_SENSE")
+      (class "Default")
+      (node
+        (ref "C3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J14")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J15")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J3")
+        (pin "34")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R2")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R3")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP5")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 52)
+      (name "Q1_GATE")
+      (class "Default")
+      (node
+        (ref "D1")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "Q1")
+        (pin "1")
+        (pintype "INPUT"))
+      (node
+        (ref "R1")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 53)
+      (name "RDA_LOUT")
+      (class "Default")
+      (node
+        (ref "C10")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "7")
+        (pintype "PASSIVE")))
+    (net
+      (code 54)
+      (name "RDA_ROUT")
+      (class "Default")
+      (node
+        (ref "C11")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "U3")
+        (pin "8")
+        (pintype "PASSIVE")))
+    (net
+      (code 55)
+      (name "SPARE_GPIO4")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "14")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 56)
+      (name "SPARE_GPIO5")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "11")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 57)
+      (name "SPARE_GPIO51")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "36")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "3")
+        (pintype "PASSIVE")))
+    (net
+      (code 58)
+      (name "SPARE_GPIO52")
+      (class "Default")
+      (node
+        (ref "J3")
+        (pin "38")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J8")
+        (pin "4")
+        (pintype "PASSIVE")))
+    (net
+      (code 59)
+      (name "SPK_L+")
+      (class "Default")
+      (node
+        (ref "A1")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J5")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 60)
+      (name "SPK_L-")
+      (class "Default")
+      (node
+        (ref "A1")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J5")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 61)
+      (name "SPK_R+")
+      (class "Default")
+      (node
+        (ref "A2")
+        (pin "3")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J6")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 62)
+      (name "SPK_R-")
+      (class "Default")
+      (node
+        (ref "A2")
+        (pin "4")
+        (pintype "PASSIVE"))
+      (node
+        (ref "J6")
+        (pin "2")
+        (pintype "PASSIVE")))
+    (net
+      (code 63)
+      (name "SUM_L")
+      (class "Default")
+      (node
+        (ref "R7")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R8")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R9")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "RV1")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP6")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 64)
+      (name "SUM_R")
+      (class "Default")
+      (node
+        (ref "R10")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R11")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R12")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "RV2")
+        (pin "1")
+        (pintype "PASSIVE"))
+      (node
+        (ref "TP7")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 65)
+      (name "TUNER_L")
+      (class "Default")
+      (node
+        (ref "C10")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R7")
+        (pin "1")
+        (pintype "PASSIVE")))
+    (net
+      (code 66)
+      (name "TUNER_R")
+      (class "Default")
+      (node
+        (ref "C11")
+        (pin "2")
+        (pintype "PASSIVE"))
+      (node
+        (ref "R10")
+        (pin "1")
+        (pintype "PASSIVE")))))
