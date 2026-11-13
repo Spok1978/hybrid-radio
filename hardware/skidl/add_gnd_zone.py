@@ -57,7 +57,10 @@ VIA_D, VIA_DRILL = 2.0, 0.8     # как «виа» классов цепей (m
 # усилители, до ~4 А), J14, J2 (USB), земля DC-DC U1, объёмные C1/C4, TVS D2
 # (импульсный ток). Паять — паяльником помощнее: медь заливки тянет тепло.
 SOLID_PADS = {"signal": ["J15-2", "J9-2", "J10-2", "C22-2", "U5-21", "C24-2"],
-              "power": ["J1-2", "J13-2", "J14-2", "J2-4", "U1-2", "U1-4", "C1-2", "C4-2", "D2-2"]}
+              # J2-SH - четыре лапки экрана USB-A: у одной из них между соседними
+              # дорожками помещалась одна спица (starved_thermal, 2026-11-13); лапки
+              # механические, паяются сплошь.
+              "power": ["J1-2", "J13-2", "J14-2", "J2-4", "J2-SH", "U1-2", "U1-4", "C1-2", "C4-2", "D2-2"]}
 GRID = 1.0              # шаг перебора точек-кандидатов, мм
 
 
@@ -204,13 +207,14 @@ def main():
     board = pcbnew.LoadBoard(str(PCB))
     # До board.Add — после него объекты pcbnew в этой сборке «пустеют».
     solid = set(SOLID_PADS.get(BOARD, []))
+    found = set()
     for f in board.GetFootprints():
         for p in f.Pads():
             if f"{f.GetReference()}-{p.GetNumber()}" in solid:
                 p.SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
-                solid.discard(f"{f.GetReference()}-{p.GetNumber()}")
-    if solid:
-        sys.exit(f"SOLID_PADS: нет таких площадок {sorted(solid)}")
+                found.add(f"{f.GetReference()}-{p.GetNumber()}")     # номер может повторяться (J2-SH x4)
+    if solid - found:
+        sys.exit(f"SOLID_PADS: нет таких площадок {sorted(solid - found)}")
     gnd = board.FindNet("/GND")
     # Односторонняя — полигон только на B.Cu; двусторонняя — на обоих слоях.
     layers = [pcbnew.B_Cu] if layers_of(BOARD) == 1 else [pcbnew.F_Cu, pcbnew.B_Cu]

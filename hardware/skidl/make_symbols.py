@@ -55,8 +55,8 @@ SYMBOLS = [
       (13, "GPB0"), (14, "GPB1"), (15, "GPB2"), (16, "GPB3"), (17, "GPB4"),
       (18, "GPB5"), (19, "GPB6"), (20, "GPB7")]),
 
-    ("HT7333-A", "U", "LDO 3.3 V 250 mA, TO-92. Pins per Holtek HT73XX datasheet "
-     "rev. 1.30, Pin Assignment, TO-92 front view: 1 GND, 2 VIN, 3 VOUT",
+    ("HT7333-A", "U", "LDO 3.3 V 250 mA, SOT-89, marking 7333-A. Pins per Holtek HT73xx "
+     "datasheet Rev. 1.80 p.2, Pin Assignment SOT89: 1 GND, 2 VIN (and tab), 3 VOUT",
      [(2, "VIN")],
      [(3, "VOUT"), (1, "GND")]),
 

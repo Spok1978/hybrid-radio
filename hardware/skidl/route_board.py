@@ -81,6 +81,21 @@ def inset_boundary(text):
     return text[:m.start(1)] + " " + path + text[m.end(1):]
 
 
+def drop_block(text, head):
+    """Вырезать из текста S-выражение, начинающееся с head (по балансу скобок)."""
+    a = text.find(head + "\n")
+    if a < 0:
+        a = text.find(head + " ")
+    if a < 0:
+        sys.exit(f"не нашёл {head!r} в DSN")
+    depth, i = 0, a
+    while True:
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        i += 1
+        if depth == 0:
+            return text[:a] + text[i:]
+
+
 def strip_copper(pcb):
     """Удалить из .kicad_pcb верхнеуровневые (segment/arc/via/zone ...)."""
     return strip_top(pcb, lambda head: re.match(r"\((segment|arc|via|zone)[\s(]", head))
@@ -149,6 +164,14 @@ def main():
     if n != 1:
         sys.exit("не нашёл конец (structure перед (placement в DSN")
     text = inset_boundary(text)
+    if LAYERS == 1:
+        # Односторонняя плата: землю соединяет заливка (add_gnd_zone.py), а не
+        # дорожки. Freerouting, разводя GND дорожками, занимал место у силовых
+        # цепей - 12V_FUSED оставалась шириной 1,25 мм на 9 мм (2026-11-13).
+        # Цепь GND из задания убирается: её площадки остаются препятствиями.
+        # Что заливка соединила все площадки GND, проверяет DRC (unconnected).
+        for head in ("(net /GND", "(class GND"):
+            text = drop_block(text, head)
     dsn.write_text(text, encoding="utf-8")
 
     if ses.exists():

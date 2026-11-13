@@ -40,11 +40,11 @@ def text(kind, value, x, y, layer, hide=False):
             f'\t\t(effects (font (size 1 1) (thickness 0.15))))')
 
 
-def footprint(name, descr, attr, pads, body, note, holes=()):
+def footprint(name, descr, attr, pads, body, note, holes=(), hole_d=3.2):
     """pads: [(номер, x, y, тип)] где тип 'tht' (гнездо 2,54), 'wire'
     (провод 0,5 мм²: отверстие 0,9, площадка 2,1 — как Connector_Wire
     SolderWire-0.5sqmm в библиотеке KiCad) или ('smd', w, h).
-    holes: [(x, y)] — крепёжные отверстия 3,2 мм без металлизации."""
+    holes: [(x, y)] — крепёжные отверстия без металлизации диаметром hole_d."""
     x0, y0, x1, y1 = body
     # Шелкография и курьёр — по корпусу и по площадкам, что выходят за него
     # (у RRD-102 полуотверстия на самом краю): линия шелкографии не должна
@@ -79,8 +79,8 @@ def footprint(name, descr, attr, pads, body, note, holes=()):
             lines.append(f'\t(pad "{num}" smd rect (at {fmt(x)} {fmt(y)}) (size {fmt(w)} {fmt(h)}) '
                          f'(layers "F.Cu" "F.Paste" "F.Mask"))')
     for x, y in holes:
-        lines.append(f'\t(pad "" np_thru_hole circle (at {fmt(x)} {fmt(y)}) (size 3.2 3.2) '
-                     f'(drill 3.2) (layers "*.Cu" "*.Mask"))')
+        lines.append(f'\t(pad "" np_thru_hole circle (at {fmt(x)} {fmt(y)}) (size {fmt(hole_d)} {fmt(hole_d)}) '
+                     f'(drill {fmt(hole_d)}) (layers "*.Cu" "*.Mask"))')
     lines.append(")")
     path = OUT / f"{name}.kicad_mod"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -160,7 +160,8 @@ def weact_sy8205():
     продавца. Между центрами отверстий 15,4 мм вдоль длинной стороны и
     14,6 мм вдоль короткой (замер линейкой). Симметрию отверстий
     относительно центра модуля принимаю — проверить печатью 1:1.
-    Отверстия 3,2 мм под M2 — запас ±0,6 мм на неточность замера.
+    Отверстия под стойки в нашей плате — 2,0 мм (решение оператора
+    2026-11-13; отверстия самого модуля ~1,8 мм, docs/33:303).
 
     Площадки под провода 0,5 мм² — снаружи контура, напротив выводов,
     чтобы паять после установки модуля. Контур 32,3 × 25 мм — замер
@@ -175,7 +176,7 @@ def weact_sy8205():
     return footprint("WeAct-SY8205", "WeAct SY8205 buck module on two M2 standoffs, wired; "
                      "hole pitch 15.4 x 14.6 mm, VERIFY WITH 1:1 PRINT", "through_hole",
                      pads, (-bw, -bh, bw, bh), "WeAct SY8205 on M2 standoffs, wired",
-                     holes=holes)
+                     holes=holes, hole_d=2.0)
 
 
 def hw327():
@@ -228,7 +229,7 @@ def check_against_symbols():
     for name, _ref, _desc, left, right in SYMBOLS:
         fp = OUT / f"{name}.kicad_mod"
         if name in ("HT7333-A", "ESP32-P4-Board"):
-            continue                     # TO-92 из библиотеки KiCad; P4 — внешнее устройство, без места
+            continue                     # SOT-89 из библиотеки KiCad; P4 — внешнее устройство, без места
         if not fp.exists():
             errors.append(f"{name}: нет посадочного места")
             continue

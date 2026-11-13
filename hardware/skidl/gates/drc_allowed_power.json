@@ -1,0 +1,5 @@
+{
+  "ignored_checks": 5,
+  "ignored_checks_reason": "missing_courtyard, track_not_centered_on_via, tuning_profile_track_geometries, footprint_filters_mismatch, footprint_type_mismatch - severity ignore в шаблоне Hybryd Radio.kicad_pro, из которого make_boards.py делает power.kicad_pro; этой платой не добавлялись (2026-11-13)",
+  "allowed": []
+}

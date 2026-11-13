@@ -151,7 +151,7 @@ def main():
     # Прежнюю надпись — текстом до загрузки: после board.Remove следующий
     # GetDrawings() в этой сборке отдаёт SwigPyObject (2026-10-08).
     from route_board import strip_top
-    strip_top(PCB, lambda head: head.startswith(f'(gr_text "{LABEL_PREFIX}'))
+    strip_top(PCB, lambda head: head.startswith('(gr_text '))      # все надписи ставит этот скрипт
     board = pcbnew.LoadBoard(str(PCB))
     for f in list(board.GetFootprints()):
         if not f.GetReference().startswith("H"):
@@ -188,6 +188,10 @@ def main():
             if n in nets:
                 pad.SetNet(nets[n])
         smd = any(p.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for p, _n in pads)
+        if smd:
+            # У SOT-89 между площадками 0,347 мм - меньше зазора классов 0,4;
+            # местный зазор посадочного места 0,3 (минимум правил платы).
+            fp.SetLocalClearance(mm(0.3))
         board.Add(fp)
         if smd and layers_of(BOARD) == 1:
             # Плата односторонняя, медь только снизу: SMD-модуль (RRD-102)
@@ -276,6 +280,7 @@ def main():
             col_w = max(col_w, w)
 
     place_near(near, by_ref, geom, placed, rects, pin_net, attach, on_board, keep)
+    place_labels(board, rects)
     place_label(board, rects, keep)
     ref_pos = place_refs(by_ref, geom, placed, rects, keep)
 
@@ -298,7 +303,7 @@ def main():
 # Латиница: шрифт KiCad кириллицу рисует, но при травлении мелкий текст
 # надёжнее простой. Ревизия — до первого изготовления «1».
 LABEL_PREFIX = "IP-Radio"
-REVISION = "1"
+REVISION = BOARDS[BOARD].get("rev", "1")     # растёт при каждом изменении .kicad_pcb (boards.py)
 LABEL_H = 1.5           # высота букв, мм
 
 
@@ -324,6 +329,28 @@ def place_label(board, rects, keep):
     print("надписи места нет")
 
 
+def place_labels(board, rects):
+    """Подписи разъёмов, клеммников, контрольных точек и светодиодов (база
+    промптов, п. 6.3): тексты и места - список "labels" платы в boards.py.
+    Рамки подписей заносятся в rects, чтобы на них не легли обозначения."""
+    labels = BOARDS[BOARD].get("labels", [])
+    for i, (text, x, y, rot) in enumerate(labels):
+        w, h = len(text) * LABEL_PIN_H * 0.95 + 0.2, LABEL_PIN_H * 1.4
+        if int(rot) % 180:
+            w, h = h, w
+        t = pcbnew.PCB_TEXT(board)
+        t.SetText(text)
+        t.SetLayer(pcbnew.F_SilkS)
+        t.SetTextSize(pcbnew.VECTOR2I(mm(LABEL_PIN_H), mm(LABEL_PIN_H)))
+        t.SetTextThickness(mm(0.15))
+        t.SetTextAngleDegrees(rot)
+        t.SetPosition(pcbnew.VECTOR2I(mm(X0 + x), mm(Y0 + y)))
+        board.Add(t)
+        rects[f"text{i}"] = (X0 + x - w / 2, Y0 + y - h / 2, X0 + x + w / 2, Y0 + y + h / 2)
+    print(f"подписей разъёмов и контактов: {len(labels)}")
+
+
+LABEL_PIN_H = 1.0       # высота подписей контактов, мм (не меньше 1,0 - база промптов, п. 6.3)
 REF_H = 1.0             # высота позиционных обозначений, мм
 
 

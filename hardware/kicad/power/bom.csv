@@ -1,0 +1,36 @@
+ref;value;footprint
+C1;470u 25V;Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C2;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+C3;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+C4;470u 16V;Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+C5;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+C6;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm
+C7;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+C8;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm
+C9;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+D1;1N4744A 15V;Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal
+D2;P6KE16A TVS;Diode_THT:D_DO-15_P12.70mm_Horizontal
+D3;+12V green;LED_THT:LED_D3.0mm
+D4;+5V green;LED_THT:LED_D3.0mm
+D5;+3V3_FM Vf 2V;LED_THT:LED_D3.0mm
+FB1;bead;Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1
+J1;IN 12V DC;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
+J2;5V to P4 USB-C;Connector_USB:USB_A_Wuerth_614004134726_Horizontal
+J13;12V to AMP;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
+J14;TO SIGNAL;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal
+J18;SWITCH 12V;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
+J19;FUSE;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
+J20;BTN LED 12V;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
+Q1;IRF4905;Package_TO_SOT_THT:TO-220-3_Vertical
+R1;100k;Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal
+R2;39k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R3;12k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R20;2k2;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R21;1k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R22;1k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R24;1k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+TP1;+12V;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+TP2;+5V;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+TP3;GND;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+U1;WeAct-SY8205;hybrid-radio:WeAct-SY8205
+U2;HT7333-A;Package_TO_SOT_SMD:SOT-89-3

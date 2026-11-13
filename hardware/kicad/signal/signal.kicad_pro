@@ -140,7 +140,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.35,
+        "min_clearance": 0.3,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 1.0,
         "min_groove_width": 0.0,
@@ -521,25 +521,6 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "GND",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 1.5,
-        "tuning_profile": "",
-        "via_diameter": 2.0,
-        "via_drill": 0.8,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.4,
-        "diff_pair_gap": 0.25,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
         "name": "POWER_12V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 1,
@@ -587,6 +568,25 @@
         "via_diameter": 2.0,
         "via_drill": 0.8,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.4,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "GND",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 1.5,
+        "tuning_profile": "",
+        "via_diameter": 2.0,
+        "via_drill": 0.8,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -602,6 +602,10 @@
       {
         "netclass": "POWER_12V",
         "pattern": "/+12V_IN"
+      },
+      {
+        "netclass": "POWER_12V",
+        "pattern": "/12V_SW"
       },
       {
         "netclass": "POWER_12V",
@@ -757,8 +761,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "signal.kicad_sch",
-        "name": "signal",
+        "filename": "Hybryd Radio.kicad_sch",
+        "name": "Hybryd Radio",
         "uuid": "0416a5ff-e033-4149-b1a8-215dcee6bca8"
       }
     ],

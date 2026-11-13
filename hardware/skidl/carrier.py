@@ -53,6 +53,15 @@ FP_C_FILM = "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3"
 FP_BEAD = "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1"
 FP_CHOKE = "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07P"
 FP_TERM2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+# Плата питания (2026-11-13): куплены клеммники WJ103-5.0 с шагом 5,0 мм, не 5,08
+# (радиодетали_радио.xlsx, строка 14) - посадочное место по купленному шагу.
+# Контур - от Phoenix MKDS с тем же шагом; сверить с купленным печатью 1:1.
+FP_TERM2_P5 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+FP_TERM4_P5 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal"
+FP_TERM4 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal"
+# R1: куплены CF-100 1 Вт (xlsx, строка 24), корпус не измерен. Шаг 15,24 мм
+# подходит и под обычный (11,9 x 4,5), и под уменьшенный корпус 1 Вт.
+FP_R_1W = "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
 FP_TRIM = "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
 
 
@@ -117,29 +126,25 @@ amp_sd = Net("AMP_SD")
 # ---------------------------------------------------------------- блоки
 @subcircuit
 def power_input():
-    """Вход 12 В: гнездо 5,5x2,1, предохранитель T5A, защита от переполюсовки,
-    TVS, накопительные конденсаторы, делитель признака питания.
-    Номиналы — docs/33 (прошли три внешних разбора)."""
-    v12_in, v12_fused, gate = Net("+12V_IN"), Net("12V_FUSED"), Net("Q1_GATE")
+    """Вход 12 В: клеммники под гнездо, выключатель и держатель предохранителя
+    (все три стоят на корпусе - решение оператора 2026-11-13), защита от
+    переполюсовки, TVS, накопительные конденсаторы, делитель признака питания.
+    Номиналы - docs/33 (прошли три внешних разбора)."""
+    v12_in, v12_sw, v12_fused, gate = Net("+12V_IN"), Net("12V_SW"), Net("12V_FUSED"), Net("Q1_GATE")
 
-    # Гнездо под стандартный штекер 5,5 × 2,1, «плюс» в центре, впаивается в
-    # плату (решение заказчика 2026-10-08; БП — docs/11). Вывод 1 — центр,
-    # 2 — гильза, 3 — переключатель (замыкается на гильзу без штекера) — по
-    # символу Barrel_Jack_Switch из библиотеки KiCad; не используется.
-    # Посадочное место — типовое BarrelJack_Horizontal (DC-005); сверить с
-    # купленным гнездом печатью 1:1.
-    j = Part("Connector", "Barrel_Jack_Switch", ref="J1", value="12V 5.5x2.1",
-             footprint="Connector_BarrelJack:BarrelJack_Horizontal")
+    # J1 - провода от гнезда 5,5 x 2,1 на корпусе; J18 - клавишный выключатель
+    # 36-2110 на панели, в разрыв плюса; J19 - держатель предохранителя на
+    # корпусе (вставка F1 на плате не стоит). Порядок контактов - профиль
+    # board-power.md, раздел "Межплатные контракты".
+    j = Part("Connector", "Screw_Terminal_01x02", ref="J1", value="IN 12V DC", footprint=FP_TERM2_P5)
     j[1] += v12_in
     j[2] += gnd
-    j[3] += NC
-
-    # T5A под БП 12 В / 5 А: два канала TPA3118 на 4 Ом при 12 В — до
-    # 2 x 18 Вт (U^2/2R), это ~3,3 А плюс плата P4 (решение 2026-10-02).
-    f = Part("Device", "Fuse", ref="F1", value="T5A",
-             footprint="Fuse:Fuseholder_Clip-5x20mm_Bel_FC-203-22_Lateral_P17.80x5.00mm_D1.17mm_Horizontal")
-    f[1] += v12_in
-    f[2] += v12_fused
+    j = Part("Connector", "Screw_Terminal_01x02", ref="J18", value="SWITCH 12V", footprint=FP_TERM2_P5)
+    j[1] += v12_in
+    j[2] += v12_sw
+    j = Part("Connector", "Screw_Terminal_01x02", ref="J19", value="FUSE", footprint=FP_TERM2_P5)
+    j[1] += v12_sw
+    j[2] += v12_fused
 
     # P-канальный MOSFET в плюсовом проводе, сток к входу. При верной
     # полярности сначала проводит его собственный диод, затем затвор
@@ -149,7 +154,7 @@ def power_input():
     q["D"] += v12_fused
     q["S"] += v12
     q["G"] += gate
-    R("100k", gate, gnd)
+    R("100k", gate, gnd).footprint = FP_R_1W
     dz = Part("Device", "D_Zener", value="1N4744A 15V", footprint="Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal")
     dz["K"] += v12      # ограничивает Uзи: катод на истоке, анод на затворе
     dz["A"] += gate
@@ -182,7 +187,7 @@ def supply_5v():
     C("100n", v5, gnd)
 
     usb = Part("Connector", "USB_A", ref="J2", value="5V to P4 USB-C",
-               footprint="Connector_USB:USB_A_Molex_67643_Horizontal")
+               footprint="Connector_USB:USB_A_Wuerth_614004134726_Horizontal")
     usb["VBUS"] += v5
     usb["GND"] += gnd
     usb["Shield"] += gnd
@@ -196,30 +201,26 @@ def supply_5v():
 
 @subcircuit
 def supply_3v3_tuner():
-    """Отдельные 3,3 В тюнеру: дроссель, бусины и LDO HT7333-A (docs/33)."""
-    v5_l, ldo_in, ldo_out = Net("+5V_FILT"), Net("LDO_IN"), Net("LDO_OUT")
-    l1 = Part("Device", "L", value="10uH 3A", footprint=FP_CHOKE)
-    l1[1] += v5
-    l1[2] += v5_l
+    """Отдельные 3,3 В тюнеру - на плате питания (перенос 2026-11-13):
+    +5V -> бусина FB1 -> LDO HT7333 в SOT-89 -> +3V3_FM -> J14-4.
+    Дроссель L1 и бусина FB2 сняты (решение оператора 2026-11-13)."""
+    ldo_in = Net("LDO_IN")
     fb_in = Part("Device", "FerriteBead", value="bead", footprint=FP_BEAD)
-    fb_in[1] += v5_l
+    fb_in[1] += v5
     fb_in[2] += ldo_in
     CP("10u", ldo_in, gnd, FP_CP_10U)
     C("100n", ldo_in, gnd)
 
+    # SOT-89: 1 GND, 2 VIN (и теплоотводный лепесток - та же площадка 2),
+    # 3 VOUT - Holtek HT73xx Rev 1.80, с. 2. Лепесток - цепь LDO_IN.
     ldo = module("HT7333-A")
     ldo["VIN"] += ldo_in
-    ldo["VOUT"] += ldo_out
+    ldo["VOUT"] += v3_fm
     ldo["GND"] += gnd
-    # Wide: шаг 2,54 (выводы разгибаются). У обычного TO-92_Inline шаг 1,27,
-    # кольцо 0,15 и зазор 0,22 мм — дома не вытравить (DRC, 2026-10-08).
-    ldo.footprint = "Package_TO_SOT_THT:TO-92_Inline_Wide"
+    ldo.footprint = "Package_TO_SOT_SMD:SOT-89-3"
 
-    CP("10u", ldo_out, gnd, FP_CP_10U)
-    C("100n", ldo_out, gnd)
-    fb_out = Part("Device", "FerriteBead", value="bead", footprint=FP_BEAD)
-    fb_out[1] += ldo_out
-    fb_out[2] += v3_fm
+    CP("10u", v3_fm, gnd, FP_CP_10U)
+    C("100n", v3_fm, gnd)
 
 
 @subcircuit
@@ -442,15 +443,30 @@ def test_points(nets):
 
 @subcircuit
 def indication_power():
-    """Плата питания: светодиоды +12 В и +5 В, контрольные точки.
-    Ток: (12 - 2) / 2,2k = 4,5 мА; (5 - 2) / 1k = 3 мА."""
-    for rail, r in ((v12, "2k2"), (v5, "1k")):
+    """Плата питания: светодиоды +12 В, +5 В и +3V3_FM, контрольные точки,
+    клеммник подсветки кнопки питания.
+    Ток: (12 - 2) / 2,2k = 4,5 мА; (5 - 2) / 1k = 3 мА; (3,3 - 2) / 1k = 1,3 мА
+    (D5 - вполовину яркости D4, решение оператора 2026-11-13; светодиод с
+    прямым напряжением около 2 В)."""
+    for rail, r, color in ((v12, "2k2", "green"), (v5, "1k", "green"), (v3_fm, "1k", "Vf 2V")):
         a = Net(f"LED_{rail.name.strip('+')}")
         R(r, rail, a)
-        led = Part("Device", "LED", value=f"{rail.name} green", footprint="LED_THT:LED_D3.0mm")
+        led = Part("Device", "LED", value=f"{rail.name} {color}", footprint="LED_THT:LED_D3.0mm")
         led["A"] += a
         led["K"] += gnd
     test_points([v12, v5, gnd])
+
+    # Подсветка кнопки питания на корпусе, 12 В (со слов оператора). Есть ли в
+    # кнопке свой резистор - неизвестно, поэтому R24 обязателен: (12 - 2) / 1k
+    # = 10 мА, 0,1 Вт. Ref задан явно и со своим ref_prefix (см. C27 в tuner()):
+    # R23 занят решением 2026-11-13 под сигнальную плату.
+    btn_led = Net("BTN_LED")
+    r = Part("Device", "R", value="1k", footprint=FP_R, ref_prefix="RX", ref="R24")
+    r[1] += v12
+    r[2] += btn_led
+    j = Part("Connector", "Screw_Terminal_01x02", ref="J20", value="BTN LED 12V", footprint=FP_TERM2_P5)
+    j[1] += btn_led
+    j[2] += gnd
 
 
 @subcircuit
@@ -471,25 +487,27 @@ FP_TERM3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.
 
 @subcircuit
 def links_power():
-    """Плата питания: 12 В на площадку усилителей, 5 В и признак 12 В на
-    сигнальную плату."""
-    j = Part("Connector", "Screw_Terminal_01x02", ref="J13", value="12V to AMP", footprint=FP_TERM2)
+    """Плата питания: 12 В на модуль усилителя; 5 В, признак 12 В и 3,3 В
+    тюнера на сигнальную плату."""
+    j = Part("Connector", "Screw_Terminal_01x02", ref="J13", value="12V to AMP", footprint=FP_TERM2_P5)
     j[1] += v12
     j[2] += gnd
-    j = Part("Connector", "Screw_Terminal_01x03", ref="J14", value="5V to SIGNAL", footprint=FP_TERM3)
+    j = Part("Connector", "Screw_Terminal_01x04", ref="J14", value="TO SIGNAL", footprint=FP_TERM4_P5)
     j[1] += v5
     j[2] += gnd
     j[3] += pwr_sense
+    j[4] += v3_fm       # контакт 4 - решение оператора 2026-11-13 (база промптов, п. 3А)
 
 
 @subcircuit
 def links_signal():
     """Сигнальная плата: питание с платы питания; звук и MUTE — проводами
     к модулям HW-327 (экранированный провод или витая пара)."""
-    j = Part("Connector", "Screw_Terminal_01x03", ref="J15", value="5V IN", footprint=FP_TERM3)
+    j = Part("Connector", "Screw_Terminal_01x04", ref="J15", value="5V IN", footprint=FP_TERM4)
     j[1] += v5
     j[2] += gnd
     j[3] += pwr_sense
+    j[4] += v3_fm       # 3,3 В тюнера с платы питания (LDO U2 переехал туда 2026-11-13)
     j = Part("Connector_Generic", "Conn_01x06", ref="J16", value="TO AMPS", footprint=solder(6))
     for i, name in enumerate(("AMP_L_INP", "AMP_L_INN", "AMP_R_INP", "AMP_R_INN")):
         j[i + 1] += Net.get(name)

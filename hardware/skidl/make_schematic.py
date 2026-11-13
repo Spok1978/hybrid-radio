@@ -45,9 +45,9 @@ BLOCK_TITLES = OrderedDict([
     ("expander1", "Расширитель MCP23017"),
     ("controls1", "Энкодеры, кнопки, резерв"),
     ("ribbon1", "Шлейф к гребёнке J3 платы P4"),
-    ("indication_power1", "Индикация и контрольные точки питания"),
+    ("indication_power1", "Индикация, контрольные точки, подсветка кнопки"),
     ("indication_signal1", "Контрольные точки"),
-    ("links_power1", "Разъёмы: 12 В на усилители, 5 В на сигнальную плату"),
+    ("links_power1", "Разъёмы: 12 В на усилитель; 5 В, PWR_SENSE, 3,3 В на сигнальную"),
     ("links_signal1", "Разъёмы: питание, провода к усилителям"),
     ("links_amp1", "Разъём: 12 В с платы питания"),
 ])
@@ -55,7 +55,8 @@ BLOCK_TITLES = OrderedDict([
 # Монтажные требования, которые иначе теряются между документами
 # (разбор №4, 2026-10-02). Печатаются под заголовком блока.
 NOTES = {
-    "power_input1": ["БП только стабилизированный 12 В / 5 А; F1 — T5A 5x20"],
+    "power_input1": ["БП только стабилизированный 12 В / 5 А; гнездо (J1), выключатель (J18)",
+                     "и держатель предохранителя 5x20 (J19) стоят на корпусе"],
     "dac1": ["Перемычки H1L-H4L и SCK на обороте модуля РАЗОМКНУТЬ:",
              "FLT/DEMP/FMT/XSMT задаются с этой платы"],
     "amp_channel1": ["GAIN 26 дБ: перепаять делитель модуля (20k на GND, 100k на GVDD), docs/04"],
@@ -270,11 +271,12 @@ def ref_key(ref):
     return (m.group(1), int(m.group(2))) if m else (ref, 0)
 
 
-def build(sch=None, keep_block=None, title="IP-Radio: вся схема (три платы)"):
+def build(sch=None, keep_block=None, title="IP-Radio: вся схема (три платы)", rev=""):
     """Схема целиком или только детали одной платы (keep_block(блок) -> bool).
     Имя проекта в экземплярах символов = имя файла схемы без расширения."""
     sch = sch or SCH
     project = sch.stem
+    sheet_title = title        # ниже title занят заголовками блоков
     comps, pin_net = read_netlist()
     if keep_block:
         comps = [c for c in comps if keep_block(c["block"])]
@@ -348,7 +350,7 @@ def build(sch=None, keep_block=None, title="IP-Radio: вся схема (три 
         x0 += max(used_w, title_w) + 10
         row_h = max(row_h, block_h)
 
-    write_schematic(root_uuid, lib_symbols, items, sch, title)
+    write_schematic(root_uuid, lib_symbols, items, sch, sheet_title, rev)
     print(f"{sch}: деталей {len(comps)}, символов {len(lib_symbols)}")
 
 
@@ -361,7 +363,8 @@ def main():
     for name, b in BOARDS.items():
         folder = KICAD_DIR / name
         folder.mkdir(exist_ok=True)
-        build(folder / f"{name}.kicad_sch", lambda blk, n=name: board_of(blk) == n, b["title"])
+        build(folder / f"{name}.kicad_sch", lambda blk, n=name: board_of(blk) == n, b["title"],
+              b.get("rev", "1"))
 
 
 def place_symbol(c, key, pins, sx, sy, pin_net, root_uuid, fields, project):
@@ -403,11 +406,14 @@ def place_symbol(c, key, pins, sx, sy, pin_net, root_uuid, fields, project):
     return "\n".join(out)
 
 
-def write_schematic(root_uuid, lib_symbols, items, sch, title):
+def write_schematic(root_uuid, lib_symbols, items, sch, title, rev=""):
+    import datetime
+    # Название, ревизия и дата - в штампе листа (ревизия платы - boards.py).
+    stamp = f'(date "{datetime.date.today():%Y-%m-%d}") ' + (f'(rev "{rev}") ' if rev else "")
     libs = "\n".join("\t\t" + dump(s) for s in lib_symbols.values())
     text = (f'(kicad_sch (version 20260306) (generator "make_schematic.py") (generator_version "10.0")\n'
             f'\t(uuid "{root_uuid}")\n\t(paper "{PAPER[0]}")\n'
-            f'\t(title_block (title "{title}") '
+            f'\t(title_block (title "{title}") {stamp}'
             f'(comment 1 "Сгенерировано из hardware/skidl/carrier.py — правки вносить туда"))\n'
             f'\t(lib_symbols\n{libs}\n\t)\n'
             + "\n".join(items) +

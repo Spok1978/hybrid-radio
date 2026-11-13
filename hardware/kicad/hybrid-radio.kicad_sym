@@ -355,7 +355,7 @@
 		(property "Value" "HT7333-A" (at 0 -5.08 0) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "hybrid-radio:HT7333-A" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Description" "LDO 3.3 V 250 mA, TO-92. Pins per Holtek HT73XX datasheet rev. 1.30, Pin Assignment, TO-92 front view: 1 GND, 2 VIN, 3 VOUT" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "LDO 3.3 V 250 mA, SOT-89, marking 7333-A. Pins per Holtek HT73xx datasheet Rev. 1.80 p.2, Pin Assignment SOT89: 1 GND, 2 VIN (and tab), 3 VOUT" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(symbol "HT7333-A_0_1"
 			(rectangle (start -10.16 3.81) (end 10.16 -3.81)
 				(stroke (width 0.254) (type default)) (fill (type background)))

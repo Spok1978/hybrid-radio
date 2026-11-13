@@ -140,7 +140,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.35,
+        "min_clearance": 0.3,
         "min_connection": 0.0,
         "min_copper_edge_clearance": 1.0,
         "min_groove_width": 0.0,
@@ -602,6 +602,10 @@
       {
         "netclass": "POWER_12V",
         "pattern": "/+12V_IN"
+      },
+      {
+        "netclass": "POWER_12V",
+        "pattern": "/12V_SW"
       },
       {
         "netclass": "POWER_12V",

@@ -1,7 +1,8 @@
 ref;pin;pin_name;net;value;footprint;source
 # Манифест выводов: что на каком выводе должно быть. Проверяет pinout_parity.py.
-# Состояние: схема carrier.py на 2026-11-13 (до переноса HT7333 на плату питания
-# и замены HW-327 на стерео-модуль). Строки меняются вместе со схемой, отдельным коммитом.
+# Состояние: плата питания - после решений оператора 2026-11-13 (клеммники J1/J18/J19/J20,
+# HT7333 в SOT-89 перенесён сюда, контакт 4 на J14/J15); сигнальная - до замены HW-327 на
+# стерео-модуль. Строки меняются вместе со схемой, тем же коммитом.
 # Пустые value/footprint не проверяются. pin_name — справочно, в нетлисте SKiDL имён выводов нет.
 # Узлы HW-327 (A1, A2, C16-C21, J5, J6, J16, J17) не внесены: решением от 2026-11-13 они снимаются.
 #
@@ -17,10 +18,25 @@ D3;1;K;GND;;LED_THT:LED_D3.0mm;символ Device:LED KiCad 10
 D3;2;A;LED_12V;;;символ Device:LED KiCad 10
 D4;1;K;GND;;LED_THT:LED_D3.0mm;символ Device:LED KiCad 10
 D4;2;A;LED_5V;;;символ Device:LED KiCad 10
+D5;1;K;GND;;LED_THT:LED_D3.0mm;символ Device:LED KiCad 10
+D5;2;A;LED_3V3_FM;;;символ Device:LED KiCad 10; профиль board-power.md: D5/R22 на +3V3_FM
+R22;1;;+3V3_FM;1k;;профиль board-power.md, Дефолты: R22 1 кОм
+R22;2;;LED_3V3_FM;;;профиль board-power.md
+R24;1;;+12V;1k;;профиль board-power.md, Дефолты: +12V -> R24 -> J20-1
+R24;2;;BTN_LED;;;профиль board-power.md
 C1;1;+;+12V;470u 25V;Capacitor_THT:CP_Radial_D10.0mm_P5.00mm;docs/35 п.1; площадка 1 - плюс
 C1;2;-;GND;;;docs/35 п.1
 C4;1;+;+5V;470u 16V;Capacitor_THT:CP_Radial_D8.0mm_P3.50mm;docs/35 п.1
 C4;2;-;GND;;;docs/35 п.1
+U2;1;GND;GND;HT7333-A;Package_TO_SOT_SMD:SOT-89-3;Holtek HT73xx Rev 1.80 p.2, SOT89
+U2;2;VIN;LDO_IN;;;Holtek HT73xx Rev 1.80 p.2; площадка 2 - средний вывод и лепесток
+U2;3;VOUT;+3V3_FM;;;Holtek HT73xx Rev 1.80 p.2
+C6;1;+;LDO_IN;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;профиль board-power.md: C6 на входе U2; площадка 1 - плюс
+C6;2;-;GND;;;профиль board-power.md
+C8;1;+;+3V3_FM;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;профиль board-power.md: C8 на выходе U2
+C8;2;-;GND;;;профиль board-power.md
+FB1;1;;+5V;;;профиль board-power.md: +5V -> FB1 -> LDO_IN
+FB1;2;;LDO_IN;;;профиль board-power.md
 R2;1;;+12V;39k;;docs/33 п.5; верхнее плечо PWR_SENSE
 R2;2;;PWR_SENSE;;;docs/33 п.5
 R3;1;;PWR_SENSE;12k;;docs/33 п.5; нижнее плечо PWR_SENSE
@@ -29,22 +45,25 @@ U1;1;IN+;+12V;WeAct-SY8205;hybrid-radio:WeAct-SY8205;make_footprints.py weact_sy
 U1;2;IN-;GND;;;make_footprints.py weact_sy8205
 U1;3;OUT+;+5V;;;make_footprints.py weact_sy8205
 U1;4;OUT-;GND;;;make_footprints.py weact_sy8205
-J2;1;VBUS;+5V;;;символ Connector:USB_A KiCad 10
+J2;1;VBUS;+5V;;Connector_USB:USB_A_Wuerth_614004134726_Horizontal;символ Connector:USB_A KiCad 10; посадочное - профиль board-power.md (до покупки - первое из списка)
 J2;4;GND;GND;;;символ Connector:USB_A KiCad 10
+J2;SH;Shield;GND;;;символ Connector:USB_A KiCad 10; экран на GND - профиль board-power.md
+J1;1;+12V_IN;+12V_IN;;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal;профиль board-power.md, Межплатные контракты; шаг 5,0 - куплены WJ103-5.0
+J1;2;GND;GND;;;профиль board-power.md, Межплатные контракты
+J18;1;IN;+12V_IN;;;профиль board-power.md, Межплатные контракты
+J18;2;OUT;12V_SW;;;профиль board-power.md, Межплатные контракты
+J19;1;;12V_SW;;;профиль board-power.md, Межплатные контракты
+J19;2;;12V_FUSED;;;профиль board-power.md, Межплатные контракты
+J20;1;BTN_LED;BTN_LED;;;профиль board-power.md, Межплатные контракты
+J20;2;GND;GND;;;профиль board-power.md, Межплатные контракты
 J13;1;+12V;+12V;;;база промптов п.3А
 J13;2;GND;GND;;;база промптов п.3А
 J14;1;+5V;+5V;;;база промптов п.3А
 J14;2;GND;GND;;;база промптов п.3А
 J14;3;PWR_SENSE;PWR_SENSE;;;база промптов п.3А
+J14;4;+3V3_FM;+3V3_FM;;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal;база промптов п.3А (контакт 4 - решение оператора 2026-11-13)
 #
 # --- сигнальная плата
-U2;1;GND;GND;HT7333-A;;Holtek HT73xx Rev 1.80 p.2
-U2;2;VIN;LDO_IN;;;Holtek HT73xx Rev 1.80 p.2
-U2;3;VOUT;LDO_OUT;;;Holtek HT73xx Rev 1.80 p.2
-C6;1;+;LDO_IN;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;Holtek HT73xx Rev 1.80 p.5
-C6;2;-;GND;;;Holtek HT73xx Rev 1.80 p.5
-C8;1;+;LDO_OUT;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;Holtek HT73xx Rev 1.80 p.5
-C8;2;-;GND;;;Holtek HT73xx Rev 1.80 p.5
 U3;1;SDA;I2C_SDA;RRD-102;hybrid-radio:RRD-102;docs/33:129
 U3;2;SCL;I2C_SCL;;;docs/33:129
 U3;5;VCC;+3V3_FM;;;docs/33:129
@@ -80,3 +99,4 @@ RV2;3;CW;GND;;;Bourns 3296 Rev 02/26 p.1
 J15;1;+5V;+5V;;;база промптов п.3А
 J15;2;GND;GND;;;база промптов п.3А
 J15;3;PWR_SENSE;PWR_SENSE;;;база промптов п.3А
+J15;4;+3V3_FM;+3V3_FM;;;база промптов п.3А (контакт 4 - решение оператора 2026-11-13)

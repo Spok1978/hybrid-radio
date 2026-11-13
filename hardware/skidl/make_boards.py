@@ -28,7 +28,7 @@ TEMPLATE = KICAD / "Hybryd Radio.kicad_pro"
 # Ширина силовых — по IPC-2221 с запасом (docs/33, §14); остальные — по
 # возможностям домашнего травления.
 CLASSES = {"Default": 0.6, "POWER_12V": 2.5, "POWER_5V": 1.5, "SPEAKER": 1.5, "GND": 1.5}
-PATTERNS = [("POWER_12V", p) for p in ("/+12V", "/+12V_IN", "/12V_FUSED")] + \
+PATTERNS = [("POWER_12V", p) for p in ("/+12V", "/+12V_IN", "/12V_SW", "/12V_FUSED")] + \
            [("POWER_5V", "/+5V"), ("SPEAKER", "/SPK_*"), ("GND", "/GND")]
 CLEARANCE = 0.4      # 0,5 нарушают сами стандартные посадочные места (C P2.00, USB-A)
 
@@ -51,7 +51,8 @@ def project(name):
     # Кольцо 0,25: у стандартных гнёзд 2,54 и разъёмов площадка 1,7 при
     # сверле 1,0 — кольцо 0,35; меньше 0,25 травить дома рискованно.
     # Дорожка 0,4: Freerouting сужает дорожку у площадок (до 0,45 у класса 0,6).
-    r.update(min_clearance=0.35, min_track_width=0.4, min_via_diameter=1.6,
+    # Зазор 0,3: у SOT-89 (HT7333, плата питания) между площадками 0,347 мм.
+    r.update(min_clearance=0.3, min_track_width=0.4, min_via_diameter=1.6,
              min_through_hole_diameter=0.6, min_via_annular_width=0.25,
              min_copper_edge_clearance=1.0, min_hole_clearance=0.5, min_hole_to_hole=0.5)
     return json.dumps(d, indent=2, ensure_ascii=False)
