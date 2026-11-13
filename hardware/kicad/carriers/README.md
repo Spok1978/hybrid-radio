@@ -232,4 +232,4 @@ KiCad 8.
 | 88 | U2 | HT7333-A | СИГНАЛЬНАЯ | 1: GND; 2: LDO_IN; 3: LDO_OUT | учтена |
 | 89 | U3 | RRD-102 | СИГНАЛЬНАЯ | 1: I2C_SDA; 2: I2C_SCL; 3: NC; 4: NC; 5: +3V3_FM; 6: GND; 7: RDA_LOUT; 8: RDA_ROUT; 9: NC; 10: ANT | учтена |
 | 90 | U4 | GY-PCM5102A | СИГНАЛЬНАЯ | 1: +5V; 2: GND; 3: DAC_LCK; 4: DAC_DIN; 5: DAC_BCK; 6: GND; 7: DAC_L; 8: GND; 9: DAC_R; 10: GND; 11: DAC_A3V3; 12: GND; 13: DAC_A3V3; 14: GND; 15: GND | учтена |
-| 91 | U5 | MCP23017-CJMCU | СИГНАЛЬНАЯ | 1: GND; 2: GND; 3: GND; 4: +3V3_ESP; 5: NC; 6: NC; 7: I2C_SDA; 8: I2C_SCL; 9: GND; 10: +3V3_ESP; 11: +3V3_ESP; 12: NC; 13: BTN_MODE; 14: BTN_P8; 15: NC; 16: NC; 17: NC; 18: NC; 19: NC; 20: NC; 21: GND; 22: EXP_INT; 23: BTN_P1; 24: BTN_P2; 25: BTN_P3; 26: BTN_P4; 27: BTN_P5; 28: BTN_P6; 29: BTN_P7; 30: NC | учтена |
+| 91 | U5 | MCP23017-CJMCU | СИГНАЛЬНАЯ | 1: GND; 2: GND; 3: GND; 4: +3V3_ESP; 5: NC; 6: NC; 7: I2C_SDA; 8: I2C_SCL; 9: GND; 10: +3V3_ESP; 11: +3V3_ESP; 12: NC; 13: BTN_P8; 14: BTN_MODE; 15: NC; 16: NC; 17: NC; 18: NC; 19: NC; 20: NC; 21: GND; 22: EXP_INT; 23: BTN_P1; 24: BTN_P2; 25: BTN_P3; 26: BTN_P4; 27: BTN_P5; 28: BTN_P6; 29: BTN_P7; 30: NC | учтена |

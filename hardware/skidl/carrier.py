@@ -346,8 +346,8 @@ def amp_mute():
 
 @subcircuit
 def expander():
-    """MCP23017, вариант 1 из docs/30: GPA0-6 — пресеты 1-7, GPB0 — MODE,
-    GPB1 — пресет 8. Питание от ESP_3V3 — включается и гаснет вместе с P4.
+    """MCP23017, вариант 1 из docs/30: GPA0-6 — пресеты 1-7, GPB0 — пресет 8,
+    GPB1 — MODE (2026-10-19 по проводке макета; было наоборот). Питание от ESP_3V3 — включается и гаснет вместе с P4.
 
     GPA7 и GPB7 не трогаем: у MCP23017 они только выходы, при работе
     входом может искажаться SDA (даташит Microchip DS20001952E, с. 1 и
@@ -369,9 +369,9 @@ def expander():
     # Кнопки на корпусе, провода паяются в плату. Серия площадок под пайку
     # в KiCad не длиннее 6 контактов, поэтому две группы, в каждой своя GND:
     # J7 — пресеты 1-4 + GND, J12 — пресеты 5-8, MODE + GND.
-    lines = [f"GPA{i}" for i in range(7)] + ["GPB1"]
+    lines = [f"GPA{i}" for i in range(7)] + ["GPB0"]
     nets = [Net(f"BTN_P{i + 1}").connect(u[line]) for i, line in enumerate(lines)]
-    nets.append(Net("BTN_MODE").connect(u["GPB0"]))
+    nets.append(Net("BTN_MODE").connect(u["GPB1"]))
     for ref, value, group in (("J7", "PRESETS 1-4", nets[:4]), ("J12", "PRESETS 5-8 + MODE", nets[4:])):
         j = Part("Connector_Generic", f"Conn_01x{len(group) + 1:02d}", ref=ref, value=value,
                  footprint=solder(len(group) + 1))
