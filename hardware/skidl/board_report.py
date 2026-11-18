@@ -67,12 +67,35 @@ def main():
                   f"({T(s.x) - ox:.1f}; {T(s.y) - oy:.1f}) - ({T(e.x) - ox:.1f}; {T(e.y) - oy:.1f})")
     print("  нет" if not n else f"  всего: {n}")
 
-    # Углы: точка, где сходятся ровно два отрезка одной цепи и нет площадки.
+    # Углы: точка, где сходятся ровно два отрезка одной цепи и нет площадки или
+    # перехода (там угол закрыт их медью). Огрызки короче 0,05 мм, которые
+    # оставляет трассировщик между двумя отрезками, не считаются отрезками:
+    # их концы сливаются в одну точку, иначе поворот на 135 град через огрызок
+    # 0,002 мм выглядел как два угла 90 град (2026-11-18).
+    STUB = pcbnew.FromMM(0.05)
+    alias = {}
+    for t in tracks:
+        if t.GetLength() < STUB:
+            s, e = t.GetStart(), t.GetEnd()
+            alias[(e.x, e.y, t.GetLayer(), t.GetNetCode())] = (s.x, s.y, t.GetLayer(), t.GetNetCode())
+
+    def node(p, t):
+        k = (p.x, p.y, t.GetLayer(), t.GetNetCode())
+        for _ in range(10):
+            if k not in alias:
+                break
+            k = alias[k]
+        return k
+
     ends = collections.defaultdict(list)
     for t in tracks:
+        if t.GetLength() < STUB:
+            continue
         for p, q in ((t.GetStart(), t.GetEnd()), (t.GetEnd(), t.GetStart())):
-            ends[(p.x, p.y, t.GetLayer(), t.GetNetCode())].append((q.x - p.x, q.y - p.y))
+            k = node(p, t)
+            ends[k].append((q.x - k[0], q.y - k[1]))
     pads = {(p.GetPosition().x, p.GetPosition().y) for f in board.GetFootprints() for p in f.Pads()}
+    pads |= {(v.GetPosition().x, v.GetPosition().y) for v in vias}
     sharp = 0
     for (x, y, _l, _n), lst in ends.items():
         if len(lst) != 2 or (x, y) in pads:

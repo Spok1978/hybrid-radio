@@ -47,22 +47,28 @@ FP_C = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"
 FP_CP_10U = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 FP_CP_470U_16 = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 FP_CP_470U_25 = "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
-FP_CP_1000U = "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm"
 # Плёночный 3,3 мкФ 63 В куплен, размер не измерен — заменить по замеру.
 FP_C_FILM = "Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3"
 FP_BEAD = "Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1"
 FP_CHOKE = "Inductor_THT:L_Radial_D10.0mm_P5.00mm_Fastron_07P"
-FP_TERM2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
-# Плата питания (2026-11-13): куплены клеммники WJ103-5.0 с шагом 5,0 мм, не 5,08
+# Клеммники обеих плат (2026-11-13): куплены WJ103-5.0 с шагом 5,0 мм, не 5,08
 # (радиодетали_радио.xlsx, строка 14) - посадочное место по купленному шагу.
 # Контур - от Phoenix MKDS с тем же шагом; сверить с купленным печатью 1:1.
 FP_TERM2_P5 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal"
+FP_TERM3_P5 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal"
 FP_TERM4_P5 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal"
-FP_TERM4 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4-5.08_1x04_P5.08mm_Horizontal"
 # R1: куплены CF-100 1 Вт (xlsx, строка 24), корпус не измерен. Шаг 15,24 мм
 # подходит и под обычный (11,9 x 4,5), и под уменьшенный корпус 1 Вт.
 FP_R_1W = "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
 FP_TRIM = "Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical"
+FP_RELAY = "Relay_THT:Relay_DPDT_Omron_G5V-2"
+# TO-92 с разведёнными выводами, шаг 2,54: у обычного TO-92_Inline (шаг 1,27,
+# площадки 1,05) между площадками 0,22 мм - меньше минимального зазора платы 0,3.
+FP_TO92 = "Package_TO_SOT_THT:TO-92_Inline_Wide"
+FP_D_DO35 = "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
+# Детали, под которые на плате есть место, но которые не устанавливаются:
+# пометка в номинале, так она попадает в схему, на F.Fab и в bom.csv.
+DNP = " DNP"
 
 
 def xh(n):
@@ -76,22 +82,38 @@ def solder(n):
     return f"Connector_Wire:SolderWire-0.25sqmm_1x{n:02d}_P4.2mm_D0.65mm_OD1.7mm"
 
 
-def R(value, a, b):
-    r = Part("Device", "R", value=value, footprint=FP_R)
+def _ref(ref):
+    """Аргументы Part для явного обозначения. ref_prefix свой: SKiDL сначала
+    выдаёт детали автономер по префиксу и только потом ставит явный ref, и
+    счётчик настоящего префикса сдвигался бы на 1 (skidl/part.py, Part.__init__;
+    проверено 2026-10-08 на C27)."""
+    return {"ref_prefix": ref.rstrip("0123456789") + "X", "ref": ref} if ref else {}
+
+
+def skip_refs(prefix, n):
+    """Пропустить n номеров автонумерации. Обозначения снятых деталей повторно
+    не выдаются (база промптов, п. 5.4), а нумерация остальных не должна
+    съехать: от неё зависят манифест выводов, расстановка и плата питания.
+    Счётчик - skidl/utilities.py, get_unique_name (prefix_counts)."""
+    skidl.utilities.prefix_counts[f"{id(builtins.default_circuit.parts)}:{prefix}"] += n
+
+
+def R(value, a, b, ref=None):
+    r = Part("Device", "R", value=value, footprint=FP_R, **_ref(ref))
     r[1] += a
     r[2] += b
     return r
 
 
-def C(value, a, b, footprint=FP_C):
-    c = Part("Device", "C", value=value, footprint=footprint)
+def C(value, a, b, footprint=FP_C, ref=None):
+    c = Part("Device", "C", value=value, footprint=footprint, **_ref(ref))
     c[1] += a
     c[2] += b
     return c
 
 
-def CP(value, plus, minus, footprint):
-    c = Part("Device", "C_Polarized", value=value, footprint=footprint)
+def CP(value, plus, minus, footprint, ref=None):
+    c = Part("Device", "C_Polarized", value=value, footprint=footprint, **_ref(ref))
     c[1] += plus
     c[2] += minus
     return c
@@ -106,11 +128,13 @@ gnd = Net("GND")
 v12 = Net("+12V")
 v5 = Net("+5V")
 v3_esp = Net("+3V3_ESP")      # шина ESP_3V3 платы P4, приходит по шлейфу
-v3_fm = Net("+3V3_FM")        # своё питание тюнера
+v3_fm = Net("+3V3_FM")        # 3,3 В тюнера: выход LDO на плате питания, J14-4 -> J15-4
+v3_tuner = Net("+3V3_TUNER")  # то же после FB2 и R23 - узел у вывода VCC тюнера
 
 i2c_sda, i2c_scl = Net("I2C_SDA"), Net("I2C_SCL")
 i2s_bck, i2s_lrck, i2s_din = Net("I2S_BCK"), Net("I2S_LRCK"), Net("I2S_DIN")
-amp_sd_gpio = Net("AMP_SD_GPIO49")
+dac_xsmt = Net("DAC_XSMT")    # GPIO49 -> XSMT ЦАП (решение оператора 2026-11-13)
+relay_drv = Net("RELAY_DRV")  # GPB7 расширителя -> ключ реле отключения тюнера
 pwr_sense = Net("PWR_SENSE")
 exp_int = Net("EXP_INT")
 pwr_btn = Net("BTN_PWR")
@@ -118,9 +142,10 @@ enc1_a, enc1_b, enc1_sw = Net("ENC1_A"), Net("ENC1_B"), Net("ENC1_SW")
 enc2_a, enc2_b, enc2_sw = Net("ENC2_A"), Net("ENC2_B"), Net("ENC2_SW")
 spare = {g: Net(f"SPARE_GPIO{g}") for g in (4, 5, 51, 52)}
 
-tuner_l, tuner_r = Net("TUNER_L"), Net("TUNER_R")
+tuner_l, tuner_r = Net("TUNER_L"), Net("TUNER_R")              # после разделительных C10/C11
+tuner_l_sw, tuner_r_sw = Net("TUNER_L_SW"), Net("TUNER_R_SW")  # после контактов реле K1, вход микшера
 dac_l, dac_r = Net("DAC_L"), Net("DAC_R")
-amp_sd = Net("AMP_SD")
+amp_l, amp_r = Net("AMP_L"), Net("AMP_R")                      # выход на модуль усилителя, J16
 
 
 # ---------------------------------------------------------------- блоки
@@ -240,7 +265,7 @@ def tuner():
     на 100 МГц это 32 Ом, не помеха."""
     ant, ant_in = Net("ANT"), Net("ANT_IN")
     u = module("RRD-102")
-    u["VCC"] += v3_fm
+    u["VCC"] += v3_tuner
     u["GND"] += gnd
     u["SDA"] += i2c_sda
     u["SCL"] += i2c_scl
@@ -250,21 +275,26 @@ def tuner():
     # модуле RRD-102, не подтверждено. Без своего конденсатора бусина FB2
     # стоит между развязкой LDO и нагрузкой и фильтром не работает
     # (проверка по руководству разводки §4.5, 2026-10-08). Ref задан явно,
-    # чтобы не сдвинуть нумерацию остальных C; ref_prefix свой, потому что
-    # SKiDL сначала выдаёт детали автономер по префиксу и только потом ставит
-    # явный ref — счётчик «C» сдвигался, и C10…C26 съезжали на 1
-    # (skidl/part.py, Part.__init__: «if ref: self.ref = ref» после
-    # добавления в схему; проверено 2026-10-08).
-    c = Part("Device", "C", value="100n", footprint=FP_C, ref_prefix="CX", ref="C27")
-    c[1] += v3_fm
-    c[2] += gnd
+    # чтобы не сдвинуть нумерацию остальных C (см. _ref()).
+    C("100n", v3_tuner, gnd, ref="C27")
+
+    # Питание приходит с платы питания по проводу (J15-4, цепь +3V3_FM).
+    # Местный фильтр - решение оператора 2026-11-13, "бусина" и "резистор"
+    # вместе: J15-4 -> FB2 -> R23 10 Ом -> узел +3V3_TUNER: C28 10 мкФ + C27.
+    # На R23 при 21 мА (ток тюнера, профиль board-signal.md) падает 0,21 В.
+    fb_out = Net("FB2_OUT")
+    fb = Part("Device", "FerriteBead", value="bead", footprint=FP_BEAD)
+    fb[1] += v3_fm
+    fb[2] += fb_out
+    R("10", fb_out, v3_tuner, ref="R23")
+    CP("10u", v3_tuner, gnd, FP_CP_10U, ref="C28")
     for pin, out in (("LOUT", tuner_l), ("ROUT", tuner_r)):
         raw = Net(f"RDA_{pin}")
         raw += u[pin]
         CP("4u7 25V", raw, out, FP_CP_10U)
 
     C("100p C0G", ant_in, ant)
-    j = Part("Connector", "Screw_Terminal_01x02", ref="J4", value="ANT", footprint=FP_TERM2)
+    j = Part("Connector", "Screw_Terminal_01x02", ref="J4", value="ANT", footprint=FP_TERM2_P5)
     j[1] += ant_in
     j[2] += gnd
 
@@ -272,15 +302,23 @@ def tuner():
 @subcircuit
 def dac():
     """ЦАП GY-PCM5102A. Настройка выводами, как в docs/16: SCK, FLT, DEMP,
-    FMT — на землю, XSMT — на A3V3 модуля. Перемычки H1-H4 на обороте
-    модуля должны быть разомкнуты или стоять так же."""
+    FMT — на землю. Перемычки H1L-H4L на обороте модуля должны быть разомкнуты.
+
+    XSMT (LOW - выход заглушён) — на GPIO49 (J3-32) напрямую, без
+    последовательного резистора: фронт на XSMT должен быть короче 20 нс
+    (TI SLAS859C, с. 16). R14 100 кОм на землю держит ЦАП заглушённым, пока
+    прошивка не подняла GPIO49. Вывод A3V3 модуля больше никуда не идёт
+    (решение оператора 2026-11-13: линии отключения у модуля усилителя нет,
+    GPIO49 отдан XSMT)."""
     u = module("GY-PCM5102A")
     u["VIN"] += v5
     u["GND"] += gnd
     u["AGND"] += gnd
     for name in ("SCK", "FLT", "DEMP", "FMT"):
         u[name] += gnd
-    Net("DAC_A3V3").connect(u["XSMT"], u["A3V3"])
+    u["XSMT"] += dac_xsmt
+    u["A3V3"] += NC
+    R("100k", dac_xsmt, gnd, ref="R14")
     u["L"] += dac_l
     u["R"] += dac_r
 
@@ -292,57 +330,66 @@ def dac():
 
 
 @subcircuit
-def mixer_channel(tuner_out, dac_out, amp_inp, amp_inn, ch):
+def mixer_channel(tuner_in, dac_out, amp_out, ch):
     """Пассивный сумматор одного канала (docs/04): тюнер через 1 кОм,
-    ЦАП через 10 кОм, узел 100 кОм на землю, подстроечник 10 кОм,
-    плёночный 3,3 мкФ (при 26 дБ вход TPA3118 30 кОм, docs/17)."""
+    ЦАП через 10 кОм, узел 100 кОм на землю, подстроечник 10 кОм, с движка
+    плёночный разделительный конденсатор на вход модуля усилителя.
+
+    Вход стерео-модуля TPA3116 несимметричный (INL, GND, INR), поэтому второго
+    конденсатора на канал (был C15/C19 на вход "минус" HW-327) нет. Номинал
+    3,3 мкФ - из перечня docs/35 (под вход 30 кОм TPA3118 при 26 дБ); куплена
+    пара 1 мкФ, усиление модуля неизвестно - уточняется замером."""
     s, mix = Net(f"SUM_{ch}"), Net(f"MIX_{ch}")
-    R("1k", tuner_out, s)
+    R("1k", tuner_in, s)
     R("10k", dac_out, s)
     R("100k", s, gnd)
     rv = Part("Device", "R_Potentiometer_Trim", value="10k 3296W", footprint=FP_TRIM)
     rv[1] += s
     rv[3] += gnd
     rv[2] += mix
-    C("3u3 film 63V", mix, amp_inp, FP_C_FILM)
-    # Неиспользуемый вход дифференциальной пары — на землю через такой же
-    # конденсатор: входы TPA3118 смещены на 3 В (даташит TI).
-    C("3u3 film 63V", amp_inn, gnd, FP_C_FILM)
+    C("3u3 film 63V", mix, amp_out, FP_C_FILM)
 
 
 @subcircuit
-def amp_channel(ch, inp, inn, spk_ref):
-    """Модуль HW-327 на один канал и клеммник динамика."""
-    u = module("HW-327")
-    u["PWR+"] += v12
-    u["PWR-"] += gnd
-    u["IN+"] += inp
-    u["IN-"] += inn
-    u["MUTE_SD"] += amp_sd
-    u["MUTE_GND"] += gnd
-    CP("1000u 25V", v12, gnd, FP_CP_1000U)
-    C("100n", v12, gnd)
+def tuner_relay():
+    """Реле отключения тюнера от сумматора - МЕСТА НА ПЛАТЕ, НЕ УСТАНАВЛИВАТЬ
+    (решение оператора 2026-11-13: страховка, если шум заглушённого тюнера
+    окажется слышен). Без реле в его отверстия ставятся две проволочные
+    перемычки: 4-6 и 11-13.
 
-    spk = Part("Connector", "Screw_Terminal_01x02", ref=spk_ref, value=f"SPK {ch}", footprint=FP_TERM2)
-    Net(f"SPK_{ch}+").connect(u["OUT+"], spk[1])
-    Net(f"SPK_{ch}-").connect(u["OUT-"], spk[2])
+    K1 - Omron G5V-2-H1, катушка 5 В, 30 мА (профиль board-signal.md, Omron
+    K046-E1-06). Нормально замкнутые контакты (катушка обесточена) пропускают
+    тюнер на R7/R10; под током вход R7/R10 сажается на землю, доля ЦАП в
+    сумматоре не меняется. Номера выводов - по символу Relay:G5V-2 KiCad 10
+    (имён выводов у символа нет): катушка 1 и 16, общий 4 и 13, нормально
+    замкнутый 6 и 11, нормально разомкнутый 8 и 9. По даташиту не сверено -
+    купленное реле прозвонить.
 
+    Ключ: GPB7 расширителя (у MCP23017 только выход) -> R25 1 кОм -> база Q2;
+    R26 100 кОм держит базу на земле, пока выводы расширителя после включения
+    в третьем состоянии. D6 гасит выброс катушки, катодом к +5V."""
+    coil, base = Net("K1_COIL"), Net("Q2_BASE")
+    k = Part("Relay", "G5V-2", value="G5V-2-H1 5V" + DNP, footprint=FP_RELAY)
+    k[6] += tuner_l
+    k[4] += tuner_l_sw
+    k[8] += gnd
+    k[11] += tuner_r
+    k[13] += tuner_r_sw
+    k[9] += gnd
+    k[1] += v5
+    k[16] += coil
 
-@subcircuit
-def amp_mute():
-    """Приглушение обоих усилителей с GPIO49.
-
-    У TPA3118 два вывода с обратной логикой (даташит TI SLOS708G, с. 4):
-    2 SDZ — LOW выключает выходы; 12 MUTE — HIGH выключает выходы. На
-    какой из них идёт площадка MUTE модуля HW-327 — НЕ ИЗВЕСТНО, прозвонить.
-    Поэтому места под оба резистора, впаивается один:
-      - SDZ: R «вниз» 100 кОм на GND, «вверх» не ставить;
-      - MUTE: R «вверх» 100 кОм на +3V3_ESP, «вниз» не ставить,
-        и в прошивке инвертировать PIN_AMP_SD.
-    В обоих случаях до старта прошивки усилитель молчит."""
-    R("1k", amp_sd_gpio, amp_sd)
-    R("100k (SDZ)", amp_sd, gnd)
-    R("100k (MUTE)", amp_sd, v3_esp)
+    # 2N3904: 1 E, 2 B, 3 C (символ Q_NPN_EBC). У BC547 порядок обратный
+    # (C-B-E) - при замене типа сменить символ, не только номинал.
+    q = Part("Transistor_BJT", "2N3904", value="2N3904" + DNP, footprint=FP_TO92, **_ref("Q2"))
+    q["C"] += coil
+    q["B"] += base
+    q["E"] += gnd
+    d = Part("Diode", "1N4148", value="1N4148" + DNP, footprint=FP_D_DO35)
+    d["K"] += v5
+    d["A"] += coil
+    R("1k" + DNP, relay_drv, base, ref="R25")
+    R("100k" + DNP, base, gnd, ref="R26")
 
 
 @subcircuit
@@ -350,9 +397,9 @@ def expander():
     """MCP23017, вариант 1 из docs/30: GPA0-6 — пресеты 1-7, GPB0 — пресет 8,
     GPB1 — MODE (2026-10-19 по проводке макета; было наоборот). Питание от ESP_3V3 — включается и гаснет вместе с P4.
 
-    GPA7 и GPB7 не трогаем: у MCP23017 они только выходы, при работе
-    входом может искажаться SDA (даташит Microchip DS20001952E, с. 1 и
-    таблица выводов на с. 11)."""
+    GPA7 и GPB7 у MCP23017 - только выходы, при работе входом может
+    искажаться SDA (даташит Microchip DS20001952E, с. 1 и таблица выводов на
+    с. 11): кнопок на них нет. GPB7 - выход на ключ реле K1 (tuner_relay)."""
     u = module("MCP23017-CJMCU")
     u["VCC"] += v3_esp
     u["GND"] += gnd
@@ -363,22 +410,26 @@ def expander():
     u["~{RESET}"] += v3_esp
     u["INTA"] += exp_int
     u["INTB", "NC_SO", "NC_CS", "GPA7"] += NC   # на модуле подписаны NC/SO, NC/CS; «/» в имени вывода KiCad экранирует, и сверка платы со схемой расходится
-    for i in range(2, 8):
+    for i in range(2, 7):
         u[f"GPB{i}"] += NC
+    u["GPB7"] += relay_drv
     C("100n", v3_esp, gnd)
 
-    # Кнопки на корпусе, провода паяются в плату. Серия площадок под пайку
-    # в KiCad не длиннее 6 контактов, поэтому две группы, в каждой своя GND:
-    # J7 — пресеты 1-4 + GND, J12 — пресеты 5-8, MODE + GND.
     lines = [f"GPA{i}" for i in range(7)] + ["GPB0"]
-    nets = [Net(f"BTN_P{i + 1}").connect(u[line]) for i, line in enumerate(lines)]
-    nets.append(Net("BTN_MODE").connect(u["GPB1"]))
-    for ref, value, group in (("J7", "PRESETS 1-4", nets[:4]), ("J12", "PRESETS 5-8 + MODE", nets[4:])):
-        j = Part("Connector_Generic", f"Conn_01x{len(group) + 1:02d}", ref=ref, value=value,
-                 footprint=solder(len(group) + 1))
-        for i, net in enumerate(group):
-            j[i + 1] += net
-        j[len(group) + 1] += gnd
+    presets = [Net(f"BTN_P{i + 1}").connect(u[line]) for i, line in enumerate(lines)]
+    mode = Net("BTN_MODE").connect(u["GPB1"])
+
+    # J7 - разъём внешней платы кнопок пресетов, JST XH на 9 контактов
+    # (решение оператора 2026-11-13, база промптов п. 3А): 1 - GND,
+    # 2...9 - кнопки 1...8 по порядку; кабель прямой, 1 к 1.
+    j = Part("Connector_Generic", "Conn_01x09", ref="J7", value="PRESETS 1-8", footprint=xh(9))
+    j[1] += gnd
+    for i, net in enumerate(presets):
+        j[i + 2] += net
+    # J12 - только кнопка MODE на корпусе, провода паяются в плату.
+    j = Part("Connector_Generic", "Conn_01x02", ref="J12", value="BTN MODE", footprint=solder(2))
+    j[1] += mode
+    j[2] += gnd
 
 
 @subcircuit
@@ -419,7 +470,7 @@ def ribbon():
         12: pwr_btn,
         15: enc1_a, 17: enc1_b, 16: enc1_sw,
         20: enc2_a, 22: enc2_b, 24: enc2_sw,
-        31: exp_int, 32: amp_sd_gpio, 34: pwr_sense,
+        31: exp_int, 32: dac_xsmt, 34: pwr_sense,
         35: i2s_bck, 37: i2s_lrck, 39: i2s_din,
         14: spare[4], 11: spare[5], 36: spare[51], 38: spare[52],
     }
@@ -472,17 +523,18 @@ def indication_power():
 @subcircuit
 def indication_signal():
     """Сигнальная плата: контрольные точки."""
-    nets = [v3_fm, pwr_sense, Net.get("SUM_L"), Net.get("SUM_R"), gnd]
+    # TP4 - на узле питания тюнера после R23 (профиль board-signal.md).
+    nets = [v3_tuner, pwr_sense, Net.get("SUM_L"), Net.get("SUM_R"), gnd]
     assert all(nets), "indication_signal() вызывать после микшера"
     test_points(nets)
 
 
 # ---------------------------------------------------------------- связи между платами
-# Решение 2026-10-08: три платы — питание, сигнальная, площадка усилителей
-# (docs/33, §15). Провод между платами — это одна цепь, соединяющая разъём
-# одной платы с разъёмом другой; так нетлист и схема остаются цельными, а
-# make_boards.py раздаёт детали по платам.
-FP_TERM3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+# Две платы — питание и сигнальная (docs/33, §15; площадки усилителей нет с
+# 2026-11-13: усилитель — готовый стерео-модуль TPA3116). Провод между
+# платами — это одна цепь, соединяющая разъём одной платы с разъёмом другой;
+# так нетлист и схема остаются цельными, а make_boards.py раздаёт детали по
+# платам.
 
 
 @subcircuit
@@ -501,26 +553,18 @@ def links_power():
 
 @subcircuit
 def links_signal():
-    """Сигнальная плата: питание с платы питания; звук и MUTE — проводами
-    к модулям HW-327 (экранированный провод или витая пара)."""
-    j = Part("Connector", "Screw_Terminal_01x04", ref="J15", value="5V IN", footprint=FP_TERM4)
+    """Сигнальная плата: питание с платы питания; звук — на вход готового
+    стерео-модуля усилителя TPA3116 (INL, GND, INR). Порядок контактов —
+    база промптов, п. 3А."""
+    j = Part("Connector", "Screw_Terminal_01x04", ref="J15", value="FROM POWER", footprint=FP_TERM4_P5)
     j[1] += v5
     j[2] += gnd
     j[3] += pwr_sense
     j[4] += v3_fm       # 3,3 В тюнера с платы питания (LDO U2 переехал туда 2026-11-13)
-    j = Part("Connector_Generic", "Conn_01x06", ref="J16", value="TO AMPS", footprint=solder(6))
-    for i, name in enumerate(("AMP_L_INP", "AMP_L_INN", "AMP_R_INP", "AMP_R_INN")):
-        j[i + 1] += Net.get(name)
-    j[5] += amp_sd
-    j[6] += gnd
-
-
-@subcircuit
-def links_amp():
-    """Площадка усилителей: вход 12 В с платы питания."""
-    j = Part("Connector", "Screw_Terminal_01x02", ref="J17", value="12V IN", footprint=FP_TERM2)
-    j[1] += v12
+    j = Part("Connector", "Screw_Terminal_01x03", ref="J16", value="AMP IN", footprint=FP_TERM3_P5)
+    j[1] += amp_l
     j[2] += gnd
+    j[3] += amp_r
 
 
 # Крепёжные отверстия M3 ставятся в редакторе платы, а не здесь: деталь без
@@ -529,16 +573,18 @@ def links_amp():
 
 
 # ---------------------------------------------------------------- сборка
+# Порядок вызовов задаёт автонумерацию. Номера снятых деталей пропускаются
+# (skip_refs), чтобы остальные обозначения остались прежними.
 power_input()
 supply_5v()
 supply_3v3_tuner()
 tuner()
 dac()
-for ch, t, d, ref in (("L", tuner_l, dac_l, "J5"), ("R", tuner_r, dac_r, "J6")):
-    inp, inn = Net(f"AMP_{ch}_INP"), Net(f"AMP_{ch}_INN")
-    mixer_channel(t, d, inp, inn, ch)
-    amp_channel(ch, inp, inn, ref)
-amp_mute()
+mixer_channel(tuner_l_sw, dac_l, amp_l, "L")
+skip_refs("C", 3)       # C15 (вход "минус" HW-327), C16, C17 (усилитель L) сняты
+mixer_channel(tuner_r_sw, dac_r, amp_r, "R")
+skip_refs("C", 3)       # C19, C20, C21 сняты
+skip_refs("R", 3)       # R13, R15 сняты; R14 задан явно в dac()
 expander()
 controls()
 ribbon()
@@ -546,7 +592,7 @@ indication_power()
 indication_signal()
 links_power()
 links_signal()
-links_amp()
+tuner_relay()           # после indication_power: D6 идёт за D3-D5
 
 if __name__ == "__main__":
     ERC()

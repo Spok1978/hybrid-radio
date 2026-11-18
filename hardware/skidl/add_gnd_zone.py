@@ -30,7 +30,7 @@ from pathlib import Path
 import pcbnew
 
 sys.path.insert(0, str(Path(__file__).parent))
-from boards import layers_of  # noqa: E402
+from boards import layers_of, top_solderable  # noqa: E402
 
 BOARD = sys.argv[1] if len(sys.argv) > 1 else "signal"
 PCB = Path(__file__).resolve().parents[1] / "kicad" / BOARD / f"{BOARD}.kicad_pcb"
@@ -43,20 +43,21 @@ PCB = Path(__file__).resolve().parents[1] / "kicad" / BOARD / f"{BOARD}.kicad_pc
 ZONE_CLEARANCE = 0.6
 STITCH_MM = 20.0        # шаг сетки сшивки, обоснование — в шапке
 VIA_D, VIA_DRILL = 2.0, 0.8     # как «виа» классов цепей (make_boards.py): отверстие под проволоку
-# Площадки со сплошным соединением с заливкой вместо термобарьера. DRC
-# сигнальной платы 2026-10-08 (starved_thermal, нужно ≥ 2 спиц):
-# - J15-2 — земля входа 5 В с платы питания: силовая площадка, по
-#   руководству §5.2 ей и положено solid;
-# - J9-2, J10-2, C22-2, U5-21 — к ним прилегает мелкий кусок заливки F.Cu,
-#   который держится только на этой площадке («spokes connected to isolated
-#   island»); меди вокруг мало, пайку solid не затруднит;
-# - C24-2 — на F.Cu влезла одна спица; снизу (сторона пайки) термобарьер.
-# Список — по результату трассировки; после перетрассировки сверять с DRC.
+# Площадки со сплошным соединением с заливкой вместо термобарьера.
+# Сигнальная плата rev 2 (2026-11-14):
+# - J15-2 - земля входа с платы питания: силовая площадка, по руководству
+#   п. 5.2 ей и положено solid;
+# - C23-2, C25-2 - между соседними дорожками помещалась одна спица
+#   термобарьера (DRC starved_thermal, нужно не меньше двух);
+# - J3-19, J3-29 - на F.Cu к выводу прилегает островок заливки, который
+#   держится только на нём; вывод сверху не паяется, с землёй его соединяет
+#   дорожка GND на B.Cu.
+# Список - по результату трассировки; после перетрассировки сверять с DRC.
 # Плата питания: силовые площадки GND (руководство §5.2: solid для силовых,
 # где важен минимум сопротивления) — вход J1, выходы J13 (12 В на
 # усилители, до ~4 А), J14, J2 (USB), земля DC-DC U1, объёмные C1/C4, TVS D2
 # (импульсный ток). Паять — паяльником помощнее: медь заливки тянет тепло.
-SOLID_PADS = {"signal": ["J15-2", "J9-2", "J10-2", "C22-2", "U5-21", "C24-2"],
+SOLID_PADS = {"signal": ["J15-2", "C23-2", "C25-2", "J3-19", "J3-29"],
               # J2-SH - четыре лапки экрана USB-A: у одной из них между соседними
               # дорожками помещалась одна спица (starved_thermal, 2026-11-13); лапки
               # механические, паяются сплошь.
@@ -131,8 +132,10 @@ def stitch_points(board):
         return None
 
     # Уже стоящие соединения слоёв GND: переходы трассировки и выводные
-    # площадки GND — металлизированное отверстие площадки сшивает слои так
-    # же, как переход (на самодельной плате — пропаянный с двух сторон вывод).
+    # площадки GND деталей, которые паяются с двух сторон (boards.top_solderable,
+    # решение оператора 2026-11-14): такой вывод сшивает слои, как переход.
+    # Выводы под корпусами разъёмов, гнёзд, реле сверху не паяются и сшивкой
+    # не считаются.
     existing = [(pcbnew.ToMM(v.GetPosition().x), pcbnew.ToMM(v.GetPosition().y))
                 for v in board.GetTracks() if v.GetClass() == "PCB_VIA" and v.GetNetname() == "/GND"]
     # У площадки центр — в вырезе термобарьера, не в заливке: к куску
@@ -140,7 +143,8 @@ def stitch_points(board):
     probe = {}
     for f in board.GetFootprints():
         for p in f.Pads():
-            if p.GetNetname() == "/GND" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+            if (p.GetNetname() == "/GND" and p.GetAttribute() == pcbnew.PAD_ATTRIB_PTH
+                    and top_solderable(f.GetFPID().GetUniStringLibId())):
                 xy = (pcbnew.ToMM(p.GetPosition().x), pcbnew.ToMM(p.GetPosition().y))
                 existing.append(xy)
                 probe[xy] = pcbnew.ToMM(max(p.GetSize().x, p.GetSize().y)) / 2 + 0.6 + 0.4

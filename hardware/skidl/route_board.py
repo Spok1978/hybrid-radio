@@ -1,4 +1,5 @@
-"""Автотрассировка платы Freerouting'ом, только по нижнему слою (B.Cu).
+"""Автотрассировка платы Freerouting'ом: односторонняя - только B.Cu,
+двусторонняя - оба слоя, дорожки F.Cu только к выводам, которые паяются сверху.
 
 Запускать питоном KiCad:
     "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" hardware/skidl/route_board.py power
@@ -31,7 +32,7 @@ JAVA = Path(r"C:\Users\telen\tools\jdk-25.0.4.1+1-jre\bin\java.exe")
 FREEROUTING = Path(r"C:\Users\telen\tools\freerouting\freerouting-2.5.0.jar")
 
 sys.path.insert(0, str(Path(__file__).parent))
-from boards import layers_of  # noqa: E402
+from boards import layers_of, top_solderable  # noqa: E402
 
 LAYERS = layers_of(BOARD)
 
@@ -50,10 +51,16 @@ if LAYERS == 1:
         (preferred_direction_trace_costs 1.0) (against_preferred_direction_trace_costs 1.0))
     )"""
 else:
+    # Цена перехода 150 (было 50): каждый переход на самодельной плате -
+    # отверстие и проволочка. Подбор на сигнальной плате rev 2, 2026-11-14, с
+    # дорожками GND у J3 и U5 (dense_gnd_only): 80 - 36 переходов и 2 связи не
+    # разведены, 150 - 29 и всё разведено, 200 - 41 и 1 не разведена, 250 - 31,
+    # 350 - 23 и 2 не разведены. Результат при одном и том же задании
+    # повторяется (6 прогонов подряд).
     AUTOROUTE = """
     (autoroute_settings
       (fanout off) (autoroute on) (postroute on) (vias on)
-      (via_costs 50) (plane_via_costs 5) (start_ripup_costs 100) (start_pass_no 1)
+      (via_costs 150) (plane_via_costs 5) (start_ripup_costs 100) (start_pass_no 1)
       (layer_rule F.Cu (active on) (preferred_direction horizontal)
         (preferred_direction_trace_costs 1.0) (against_preferred_direction_trace_costs 2.0))
       (layer_rule B.Cu (active on) (preferred_direction vertical)
@@ -94,6 +101,104 @@ def drop_block(text, head):
         i += 1
         if depth == 0:
             return text[:a] + text[i:]
+
+
+def block_end(text, a):
+    """Индекс за закрывающей скобкой S-выражения, начинающегося в text[a]."""
+    depth, i = 0, a
+    while True:
+        depth += {"(": 1, ")": -1}.get(text[i], 0)
+        i += 1
+        if depth == 0:
+            return i
+
+
+def bottom_only_pads(text):
+    """Двусторонняя плата без металлизации: выводы деталей, которые нельзя
+    паять сверху (boards.top_solderable), в задании для Freerouting получают
+    площадку только на B.Cu, а на F.Cu на их месте - запрет меди (keepout)
+    размером с площадку плюс зазор класса. Дорожка верхнего слоя к такому
+    выводу не подойдёт и через него не пройдёт. Решение оператора 2026-11-14.
+    Возвращает (текст, число изменённых выводов)."""
+    lib_a = text.index("(library")
+    lib_b = block_end(text, lib_a)
+    lib = text[lib_a:lib_b]
+    need, out, i, n = set(), [], 0, 0
+    for m in re.finditer(r'\(image ("[^"]+"|\S+)', lib):
+        a, b = m.start(), block_end(lib, m.start())
+        name = m.group(1).strip('"').split("::")[0]
+        if ":" not in name or top_solderable(name):
+            continue            # крепёжные отверстия (без библиотеки) и удобные для пайки
+        block, keep = lib[a:b], []
+        for pin in re.finditer(r'\(pin (\S+) (\S+) (-?[\d.]+) (-?[\d.]+)\)', block):
+            stack = pin.group(1)
+            if "[A]" not in stack:
+                continue        # SMD-площадка (тюнер): медь только сверху
+            dims = [float(v) for v in re.search(r'Pad_([\d.]+)(?:x([\d.]+))?', stack).groups() if v]
+            keep.append(f'      (keepout "" (circle F.Cu {max(dims) + 2 * CLEAR_UM:g} {pin.group(3)} {pin.group(4)}))\n')
+            need.add(stack)
+            n += 1
+        if not keep:
+            continue
+        block = re.sub(r'\(pin (\S+\[A\]\S+) ', lambda p: f'(pin {p.group(1)}_B ', block)
+        close = block.rstrip()[:-1].rstrip() + "\n"
+        out.append(lib[i:a] + close + "".join(keep) + "    )")
+        i = b
+    lib = "".join(out) + lib[i:]
+    extra = []
+    for stack in sorted(need):
+        a = lib.index(f"(padstack {stack}\n")
+        block = lib[a:block_end(lib, a)].replace(f"(padstack {stack}\n", f"(padstack {stack}_B\n", 1)
+        while True:             # убрать фигуры слоя F.Cu
+            k = re.search(r'\(shape \(\w+ F\.Cu', block)
+            if not k:
+                break
+            e = block_end(block, k.start())
+            block = block[:block.rfind("\n", 0, k.start())] + block[e:]
+        extra.append("    " + block + "\n")
+    k = lib.index('    (padstack "Via')
+    lib = lib[:k] + "".join(extra) + lib[k:]
+    return text[:lib_a] + lib + text[lib_b:], n
+
+
+CLEAR_UM = 400      # зазор классов цепей (make_boards.py, CLEARANCE), мкм
+DENSE_PINS = 20     # с какого числа выводов деталь считается "плотной" (dense_gnd_only): J3, U5
+
+
+def dense_gnd_only(text):
+    """Двусторонняя плата без металлизации: землю соединяет заливка, но вывод
+    GND плотного разъёма или модуля без пайки сверху (вилка J3, гнёзда U4/U5,
+    XH на 9, реле) заливка B.Cu обходит, если он зажат соседними выводами и
+    дорожками, а с заливкой F.Cu такой вывод не соединён. DRC этого не видит
+    (check_two_sided.py, 2026-11-14: отрезаны J3-5/10/13/19/29, U5-21, J7-1).
+    Поэтому в задании цепь GND остаётся только для выводов таких деталей
+    (не меньше DENSE_PINS выводов, сверху не паяются) и разводится дорожкой
+    0,6 мм вместо 1,5 мм класса: ток несёт заливка, дорожка гарантирует
+    соединение. Со всей цепью GND в задании выходило 30 переходов и 2
+    неразведённые связи. Возвращает (текст, число оставленных выводов)."""
+    pins_of = {}
+    for m in re.finditer(r'\(image ("[^"]+"|\S+)', text):
+        block = text[m.start():block_end(text, m.start())]
+        pins_of[m.group(1).strip('"')] = len(re.findall(r'\(pin ', block))
+    dense = set()
+    for m in re.finditer(r'\(component ("[^"]+"|\S+)', text):
+        name = m.group(1).strip('"')
+        block = text[m.start():block_end(text, m.start())]
+        if ":" in name and not top_solderable(name.split("::")[0]) and pins_of.get(name, 0) >= DENSE_PINS:
+            dense.update(re.findall(r'\(place (\S+) ', block))
+    a = text.index("(net /GND")
+    b = block_end(text, a)
+    pins = re.findall(r'[\w]+-\w+', re.search(r'\(pins([^)]*)\)', text[a:b]).group(1))
+    keep = [x for x in pins if x.rsplit("-", 1)[0] in dense]
+    if len(keep) < 2:
+        return drop_block(drop_block(text, "(net /GND"), "(class GND"), 0
+    text = text[:a] + "(net /GND (pins " + " ".join(keep) + "))" + text[b:]
+    a = text.index("(class GND")
+    b = block_end(text, a)
+    cls = text[a:b]
+    if "(width 1500)" not in cls:
+        sys.exit("в классе GND задания нет (width 1500) - изменились правила make_boards.py?")
+    return text[:a] + cls.replace("(width 1500)", "(width 600)") + text[b:], len(keep)
 
 
 def strip_copper(pcb):
@@ -172,11 +277,21 @@ def main():
         # Что заливка соединила все площадки GND, проверяет DRC (unconnected).
         for head in ("(net /GND", "(class GND"):
             text = drop_block(text, head)
+    else:
+        text, k = dense_gnd_only(text)
+        text, n = bottom_only_pads(text)
+        print(f"выводов только с пайкой снизу (без меди F.Cu в задании): {n}; "
+              f"выводов GND, разводимых дорожками: {k}")
     dsn.write_text(text, encoding="utf-8")
 
     if ses.exists():
         ses.unlink()
+    # Веерный вывод (fanout) выключен явно: Freerouting 2.5.0 строку (fanout off)
+    # из DSN не учитывает, а площадки "только снизу" считает SMD и ставит у
+    # каждой переход (+58 переходов на сигнальной плате, 2026-11-14). Имя
+    # настройки - app/freerouting/settings/FanoutSettings в jar.
     r = subprocess.run([str(JAVA), "-jar", str(FREEROUTING), "--gui.enabled=false",
+                        "--router.fanout.enabled=false",
                         "-de", str(dsn), "-do", str(ses), "-mp", str(PASSES)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=1800)
@@ -195,6 +310,18 @@ def main():
                        text=True, encoding="utf-8", errors="replace")
     out = (r.stdout + r.stderr).strip()
     print(out.splitlines()[-1] if out else f"--widen: пустой вывод, код {r.returncode}")
+    # chamfer() за проход срезает у отрезка только один угол: отрезок с углами
+    # на обоих концах оставался с прямым углом (3 угла 90° на сигнальной плате,
+    # board_report.py, 2026-11-18). Повторные проходы - отдельными процессами.
+    for _ in range(4):
+        r = subprocess.run([sys.executable, __file__, BOARD, "--chamfer"], capture_output=True,
+                           text=True, encoding="utf-8", errors="replace")
+        m = re.search(r"срезано углов: (\d+)", r.stdout or "")
+        if not m:
+            sys.exit(f"--chamfer: ошибка {r.returncode}: {(r.stderr or '')[-300:]}")
+        if m.group(1) == "0":
+            break
+        print(f"повторный срез углов: {m.group(1)}")
     fit_class_widths()
 
 
@@ -241,6 +368,8 @@ def class_widen(state_path):
     for t in board.GetTracks():
         if t.GetClass() != "PCB_TRACK":
             continue
+        if LAYERS == 2 and t.GetNetname() == "/GND":
+            continue        # дорожки GND двусторонней платы - 0,6 мм намеренно (dense_gnd_only)
         want = pcbnew.FromMM(CLASSES.get(t.GetNetClassName(), CLASSES["Default"]))
         if t.GetWidth() < want:
             orig[t.m_Uuid.AsString()] = t.GetWidth()
@@ -351,6 +480,11 @@ def chamfer(board, tracks):
 if __name__ == "__main__":
     if "--import" in sys.argv:
         import_ses()
+    elif "--chamfer" in sys.argv:
+        _b = pcbnew.LoadBoard(str(PCB))
+        _n = chamfer(_b, [t for t in _b.GetTracks() if t.GetClass() == "PCB_TRACK"])
+        _b.Save(str(PCB))
+        print(f"срезано углов: {_n}")
     elif "--widen" in sys.argv:
         widen()
     elif "--classwiden" in sys.argv:

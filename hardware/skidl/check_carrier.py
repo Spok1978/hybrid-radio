@@ -36,7 +36,9 @@ WAVESHARE_J3 = {
 FIRMWARE_TO_NET = {
     "PIN_I2C_SDA": "I2C_SDA", "PIN_I2C_SCL": "I2C_SCL",
     "PIN_I2S_BCK": "I2S_BCK", "PIN_I2S_LRCK": "I2S_LRCK", "PIN_I2S_DIN": "I2S_DIN",
-    "PIN_AMP_SD": "AMP_SD_GPIO49", "PIN_POWER_BUTTON": "BTN_PWR",
+    # GPIO49 с 2026-11-13 - вывод XSMT ЦАП (линии отключения у модуля усилителя
+    # нет). Макрос в board_pins.h пока зовётся PIN_AMP_SD - вопрос оператору.
+    "PIN_AMP_SD": "DAC_XSMT", "PIN_POWER_BUTTON": "BTN_PWR",
     "PIN_ENC1_A": "ENC1_A", "PIN_ENC1_B": "ENC1_B", "PIN_ENC1_BTN": "ENC1_SW",
     "PIN_ENC2_A": "ENC2_A", "PIN_ENC2_B": "ENC2_B", "PIN_ENC2_BTN": "ENC2_SW",
 }
@@ -47,10 +49,11 @@ MUST_BE_FREE = {1, 3, 7, 8, 9, 21, 23, 25, 27, 28, 30}
 
 # Цепь питания -> (обозначение, вывод), которые обязаны на ней быть.
 POWER = {
-    "+3V3_FM": [("U3", "5")],                         # тюнер, VCC
+    "+3V3_FM": [("U2", "3"), ("J14", "4"), ("J15", "4"), ("FB2", "1")],   # выход LDO, провод между платами
+    "+3V3_TUNER": [("U3", "5"), ("C27", "1"), ("C28", "1")],  # тюнер, VCC - после FB2 и R23
     "+3V3_ESP": [("U5", "10"), ("U5", "11"), ("U5", "4")],  # MCP23017 VCC x2, RESET
     "+5V": [("U4", "1"), ("J2", "1")],                # ЦАП VIN, USB VBUS
-    "+12V": [("A1", "1"), ("A2", "1"), ("U1", "1")],  # усилители, DC-DC
+    "+12V": [("U1", "1"), ("J13", "1")],              # DC-DC, клеммник на модуль усилителя
 }
 
 
@@ -132,10 +135,21 @@ def main():
             if node not in nets.get(net, set()):
                 errors.append(f"{node[0]}.{node[1]} не на {net} (на {pin_net.get(node)})")
     # GPA7 (U5.30) и GPB7 (U5.20) у MCP23017 — только выходы (Microchip
-    # DS20001952E); к кнопкам их подключать нельзя.
-    for pin in ("30", "20"):
-        if pin_net.get(("U5", pin)) not in (None, "__NOCONNECT"):
-            errors.append(f"U5.{pin} (GPA7/GPB7, только выход) подключён к {pin_net[('U5', pin)]}")
+    # DS20001952E); к кнопкам их подключать нельзя. GPA7 свободен; GPB7 —
+    # выход на ключ реле K1 (решение оператора 2026-11-13): на его цепи
+    # RELAY_DRV разрешён только резистор базы R25.
+    if pin_net.get(("U5", "30")) not in (None, "__NOCONNECT"):
+        errors.append(f"U5.30 (GPA7, только выход) подключён к {pin_net[('U5', '30')]}")
+    gpb7 = pin_net.get(("U5", "20"))
+    if gpb7 not in (None, "__NOCONNECT"):
+        others = nets.get(gpb7, set()) - {("U5", "20")}
+        if gpb7 != "RELAY_DRV" or others != {("R25", "1")}:
+            errors.append(f"U5.20 (GPB7, только выход) на цепи {gpb7} с {sorted(others)}; "
+                          f"разрешено только RELAY_DRV с R25.1")
+    # XSMT ЦАП (U4.13) — на GPIO49 напрямую, без последовательного резистора
+    # (TI SLAS859C, с. 16: фронт короче 20 нс), с R14 на землю.
+    if nets.get("DAC_XSMT", set()) != {("J3", "32"), ("U4", "13"), ("R14", "1")}:
+        errors.append(f"DAC_XSMT: ждали J3.32, U4.13, R14.1, есть {sorted(nets.get('DAC_XSMT', set()))}")
     # Тюнер не должен сидеть на 5 В: даташит RDA5807M — 2,7-3,3 В (docs/02).
     if ("U3", "5") in nets.get("+5V", set()):
         errors.append("тюнер на +5V")

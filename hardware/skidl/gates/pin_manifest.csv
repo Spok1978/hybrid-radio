@@ -1,10 +1,10 @@
 ref;pin;pin_name;net;value;footprint;source
 # Манифест выводов: что на каком выводе должно быть. Проверяет pinout_parity.py.
-# Состояние: плата питания - после решений оператора 2026-11-13 (клеммники J1/J18/J19/J20,
-# HT7333 в SOT-89 перенесён сюда, контакт 4 на J14/J15); сигнальная - до замены HW-327 на
-# стерео-модуль. Строки меняются вместе со схемой, тем же коммитом.
+# Состояние: обе платы - после решений оператора 2026-11-13 (питание: клеммники J1/J18/J19/J20,
+# HT7333 в SOT-89, контакт 4 на J14/J15; сигнальная: стерео-модуль усилителя вместо HW-327, XSMT на
+# GPIO49, места под реле K1, J7 - XH на 9 контактов). Строки меняются вместе со схемой, тем же коммитом.
 # Пустые value/footprint не проверяются. pin_name — справочно, в нетлисте SKiDL имён выводов нет.
-# Узлы HW-327 (A1, A2, C16-C21, J5, J6, J16, J17) не внесены: решением от 2026-11-13 они снимаются.
+# Узлы HW-327 (A1, A2, C15-C17, C19-C21, J5, J6, J17, R13, R15) из схемы сняты 2026-11-14.
 #
 # --- плата питания
 Q1;1;G;Q1_GATE;IRF4905;Package_TO_SOT_THT:TO-220-3_Vertical;Infineon IRF4905PbF Rev 2.1 p.1
@@ -66,37 +66,176 @@ J14;4;+3V3_FM;+3V3_FM;;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x
 # --- сигнальная плата
 U3;1;SDA;I2C_SDA;RRD-102;hybrid-radio:RRD-102;docs/33:129
 U3;2;SCL;I2C_SCL;;;docs/33:129
-U3;5;VCC;+3V3_FM;;;docs/33:129
+U3;5;VCC;+3V3_TUNER;;;docs/33:129, профиль board-signal.md: VCC после FB2 и R23
 U3;6;GND;GND;;;docs/33:129
 U3;7;LOUT;RDA_LOUT;;;docs/33:129
 U3;8;ROUT;RDA_ROUT;;;docs/33:129
 U3;10;ANT;ANT;;;docs/33:129
-C10;1;+;RDA_LOUT;4u7 25V;;RDA5807M V1.1 табл. 4-1: на выходе 1,0-1,1 В, плюс к тюнеру
+FB2;1;;+3V3_FM;;;профиль board-signal.md, Питание тюнера: J15-4 -> FB2 -> R23 -> узел
+FB2;2;;FB2_OUT;;;профиль board-signal.md, Питание тюнера
+R23;1;;FB2_OUT;10;;профиль board-signal.md, Питание тюнера: R23 10 Ом
+R23;2;;+3V3_TUNER;;;профиль board-signal.md, Питание тюнера
+C28;1;+;+3V3_TUNER;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;профиль board-signal.md, Питание тюнера: C28 плюсом к узлу, площадка 1 - плюс
+C28;2;-;GND;;;профиль board-signal.md, Питание тюнера
+C27;1;;+3V3_TUNER;100n;;профиль board-signal.md, Питание тюнера: C27 у вывода 5 U3
+C27;2;;GND;;;профиль board-signal.md
+C10;1;+;RDA_LOUT;4u7 25V;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;RDA5807M V1.1 табл. 4-1: на выходе 1,0-1,1 В, плюс к тюнеру
 C10;2;-;TUNER_L;;;carrier.py tuner
-C11;1;+;RDA_ROUT;4u7 25V;;RDA5807M V1.1 табл. 4-1
+C11;1;+;RDA_ROUT;4u7 25V;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm;RDA5807M V1.1 табл. 4-1
 C11;2;-;TUNER_R;;;carrier.py tuner
+C12;1;;ANT_IN;100p C0G;;профиль board-signal.md, Тюнер U3: J4 -> C12 -> ANT
+C12;2;;ANT;;;профиль board-signal.md
+J4;1;ANT;ANT_IN;;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal;профиль board-signal.md, Подписи: J4 1 ANT, 2 GND; шаг 5,0 - куплены WJ103-5.0
+J4;2;GND;GND;;;профиль board-signal.md, Подписи
 U4;1;VIN;+5V;GY-PCM5102A;hybrid-radio:GY-PCM5102A;docs/33:130
 U4;2;GND;GND;;;docs/33:130
 U4;3;LCK;DAC_LCK;;;docs/33:130
 U4;4;DIN;DAC_DIN;;;docs/33:130
 U4;5;BCK;DAC_BCK;;;docs/33:130
+U4;6;SCK;GND;;;docs/33:130, профиль board-signal.md: SCK на GND
 U4;7;L;DAC_L;;;docs/33:130
+U4;8;AGND;GND;;;docs/33:130
 U4;9;R;DAC_R;;;docs/33:130
-U5;7;SDA;I2C_SDA;MCP23017-CJMCU;hybrid-radio:MCP23017-CJMCU;docs/33:135
+U4;10;AGND;GND;;;docs/33:130
+U4;12;FMT;GND;;;docs/33:130, профиль board-signal.md: FMT на GND
+U4;13;XSMT;DAC_XSMT;;;docs/33:130, профиль board-signal.md: XSMT на GPIO49 напрямую (TI SLAS859C p.16)
+U4;14;DEMP;GND;;;docs/33:130, профиль board-signal.md: DEMP на GND
+U4;15;FLT;GND;;;docs/33:130, профиль board-signal.md: FLT на GND
+R14;1;;DAC_XSMT;100k;;профиль board-signal.md: R14 100 кОм с XSMT на GND
+R14;2;;GND;;;профиль board-signal.md
+R4;1;;I2S_BCK;47;;профиль board-signal.md: R4/R5/R6 47 Ом в BCK/LRCK/DIN
+R4;2;;DAC_BCK;;;профиль board-signal.md
+R5;1;;I2S_LRCK;47;;профиль board-signal.md: R4/R5/R6 47 Ом в BCK/LRCK/DIN
+R5;2;;DAC_LCK;;;профиль board-signal.md
+R6;1;;I2S_DIN;47;;профиль board-signal.md: R4/R5/R6 47 Ом в BCK/LRCK/DIN
+R6;2;;DAC_DIN;;;профиль board-signal.md
+U5;1;A2;GND;MCP23017-CJMCU;hybrid-radio:MCP23017-CJMCU;docs/33:135; адрес 0x20
+U5;2;A1;GND;;;docs/33:135
+U5;3;A0;GND;;;docs/33:135
+U5;4;RESET;+3V3_ESP;;;docs/33:135
+U5;7;SDA;I2C_SDA;;;docs/33:135
 U5;8;SCL;I2C_SCL;;;docs/33:135
 U5;9;GND;GND;;;docs/33:135
 U5;10;VCC;+3V3_ESP;;;docs/33:135
+U5;11;VCC;+3V3_ESP;;;docs/33:135
+U5;21;GND;GND;;;docs/33:135
 U5;22;INTA;EXP_INT;;;docs/33:135; Microchip DS20001952D p.20-21
 U5;13;GPB0;BTN_P8;;;board_pins.h:203-213
 U5;14;GPB1;BTN_MODE;;;board_pins.h:203-213
-U5;23;GPA0;BTN_P1;;;docs/33:96
+U5;20;GPB7;RELAY_DRV;;;профиль board-signal.md: GPB7 (только выход) - управление реле K1; Microchip DS20001952D p.1, 11
+U5;23;GPA0;BTN_P1;;;docs/33:96; board_pins.h:203-208
+U5;24;GPA1;BTN_P2;;;docs/33:96; board_pins.h:203-208
+U5;25;GPA2;BTN_P3;;;docs/33:96; board_pins.h:203-208
+U5;26;GPA3;BTN_P4;;;docs/33:96; board_pins.h:203-208
+U5;27;GPA4;BTN_P5;;;docs/33:96; board_pins.h:203-208
+U5;28;GPA5;BTN_P6;;;docs/33:96; board_pins.h:203-208
+U5;29;GPA6;BTN_P7;;;docs/33:96; board_pins.h:203-208
 RV1;1;CCW;SUM_L;10k 3296W;Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical;Bourns 3296 Rev 02/26 p.1
 RV1;2;WIPER;MIX_L;;;Bourns 3296 Rev 02/26 p.1
 RV1;3;CW;GND;;;Bourns 3296 Rev 02/26 p.1
-RV2;1;CCW;SUM_R;10k 3296W;;Bourns 3296 Rev 02/26 p.1
+R7;1;;TUNER_L_SW;1k;;профиль board-signal.md, Микшер: тюнер через 1 кОм; вход - с общего контакта K1
+R7;2;;SUM_L;;;профиль board-signal.md, Микшер
+R8;1;;DAC_L;10k;;профиль board-signal.md, Микшер: ЦАП через 10 кОм
+R8;2;;SUM_L;;;профиль board-signal.md, Микшер
+R9;1;;SUM_L;100k;;профиль board-signal.md, Микшер: узел SUM 100 кОм на GND
+R9;2;;GND;;;профиль board-signal.md, Микшер
+C14;1;;MIX_L;3u3 film 63V;;профиль board-signal.md, Микшер: с движка C14/C18 на J16; номинал - docs/35 п.2
+C14;2;;AMP_L;;;профиль board-signal.md, Микшер
+RV2;1;CCW;SUM_R;10k 3296W;Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical;Bourns 3296 Rev 02/26 p.1
 RV2;2;WIPER;MIX_R;;;Bourns 3296 Rev 02/26 p.1
 RV2;3;CW;GND;;;Bourns 3296 Rev 02/26 p.1
-J15;1;+5V;+5V;;;база промптов п.3А
+R10;1;;TUNER_R_SW;1k;;профиль board-signal.md, Микшер: тюнер через 1 кОм; вход - с общего контакта K1
+R10;2;;SUM_R;;;профиль board-signal.md, Микшер
+R11;1;;DAC_R;10k;;профиль board-signal.md, Микшер: ЦАП через 10 кОм
+R11;2;;SUM_R;;;профиль board-signal.md, Микшер
+R12;1;;SUM_R;100k;;профиль board-signal.md, Микшер: узел SUM 100 кОм на GND
+R12;2;;GND;;;профиль board-signal.md, Микшер
+C18;1;;MIX_R;3u3 film 63V;;профиль board-signal.md, Микшер: с движка C14/C18 на J16; номинал - docs/35 п.2
+C18;2;;AMP_R;;;профиль board-signal.md, Микшер
+K1;1;COIL;+5V;G5V-2-H1 5V DNP;Relay_THT:Relay_DPDT_Omron_G5V-2;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;16;COIL;K1_COIL;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;4;COM;TUNER_L_SW;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;6;NC;TUNER_L;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;8;NO;GND;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;13;COM;TUNER_R_SW;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;11;NC;TUNER_R;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+K1;9;NO;GND;;;символ Relay:G5V-2 KiCad 10 и профиль board-signal.md, Реле; по даташиту Omron номера выводов НЕ ПРОВЕРЕНЫ
+Q2;1;E;GND;2N3904 DNP;Package_TO_SOT_THT:TO-92_Inline_Wide;символ Transistor_BJT:2N3904 (Q_NPN_EBC) KiCad 10; по даташиту купленного транзистора НЕ ПРОВЕРЕНО
+Q2;2;B;Q2_BASE;;;символ Transistor_BJT:2N3904 (Q_NPN_EBC) KiCad 10; по даташиту купленного транзистора НЕ ПРОВЕРЕНО
+Q2;3;C;K1_COIL;;;символ Transistor_BJT:2N3904 (Q_NPN_EBC) KiCad 10; по даташиту купленного транзистора НЕ ПРОВЕРЕНО
+D6;1;K;+5V;1N4148 DNP;Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal;символ Diode:1N4148 KiCad 10; профиль board-signal.md: D6 катодом к +5V
+D6;2;A;K1_COIL;;;символ Diode:1N4148 KiCad 10; профиль board-signal.md: D6 катодом к +5V
+R25;1;;RELAY_DRV;1k DNP;;профиль board-signal.md: GPB7 -> R25 1 кОм -> база Q2
+R25;2;;Q2_BASE;;;профиль board-signal.md
+R26;1;;Q2_BASE;100k DNP;;профиль board-signal.md: R26 100 кОм с базы на GND
+R26;2;;GND;;;профиль board-signal.md
+J15;1;+5V;+5V;;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal;база промптов п.3А; шаг 5,0 - куплены WJ103-5.0
 J15;2;GND;GND;;;база промптов п.3А
 J15;3;PWR_SENSE;PWR_SENSE;;;база промптов п.3А
-J15;4;+3V3_FM;+3V3_FM;;;база промптов п.3А (контакт 4 - решение оператора 2026-11-13)
+J15;4;+3V3_FM;+3V3_FM;;;база промптов п.3А (контакт 4 - решение оператора 2026-11-13); та же цепь, что J14-4
+J16;1;AMP_L;AMP_L;;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal;база промптов п.3А; шаг 5,0 - куплены WJ103-5.0
+J16;2;GND;GND;;;база промптов п.3А
+J16;3;AMP_R;AMP_R;;;база промптов п.3А
+J7;1;GND;GND;;Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical;база промптов п.3А
+J7;2;BTN_P1;BTN_P1;;;база промптов п.3А
+J7;3;BTN_P2;BTN_P2;;;база промптов п.3А
+J7;4;BTN_P3;BTN_P3;;;база промптов п.3А
+J7;5;BTN_P4;BTN_P4;;;база промптов п.3А
+J7;6;BTN_P5;BTN_P5;;;база промптов п.3А
+J7;7;BTN_P6;BTN_P6;;;база промптов п.3А
+J7;8;BTN_P7;BTN_P7;;;база промптов п.3А
+J7;9;BTN_P8;BTN_P8;;;база промптов п.3А
+J3;2;;+3V3_ESP;;Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;18;;+3V3_ESP;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;4;;I2C_SDA;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;6;;I2C_SCL;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;12;;BTN_PWR;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;15;;ENC1_A;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;17;;ENC1_B;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;16;;ENC1_SW;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;20;;ENC2_A;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;22;;ENC2_B;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;24;;ENC2_SW;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;31;;EXP_INT;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;32;;DAC_XSMT;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;34;;PWR_SENSE;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;35;;I2S_BCK;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;37;;I2S_LRCK;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;39;;I2S_DIN;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;14;;SPARE_GPIO4;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;11;;SPARE_GPIO5;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;36;;SPARE_GPIO51;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;38;;SPARE_GPIO52;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;5;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;10;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;13;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;19;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;26;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;29;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;33;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J3;40;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
+J9;1;A;ENC1_A;;;профиль board-signal.md, Органы управления
+J9;2;GND;GND;;;профиль board-signal.md, Органы управления
+J9;3;B;ENC1_B;;;профиль board-signal.md, Органы управления
+J9;4;SW;ENC1_SW;;;профиль board-signal.md, Органы управления
+J9;5;GND;GND;;;профиль board-signal.md, Органы управления
+J10;1;A;ENC2_A;;;профиль board-signal.md, Органы управления
+J10;2;GND;GND;;;профиль board-signal.md, Органы управления
+J10;3;B;ENC2_B;;;профиль board-signal.md, Органы управления
+J10;4;SW;ENC2_SW;;;профиль board-signal.md, Органы управления
+J10;5;GND;GND;;;профиль board-signal.md, Органы управления
+J11;1;SW;BTN_PWR;;;профиль board-signal.md, Органы управления
+J11;2;GND;GND;;;профиль board-signal.md, Органы управления
+J12;1;SW;BTN_MODE;;Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm;профиль board-signal.md, Органы управления: J12 - только MODE
+J12;2;GND;GND;;;профиль board-signal.md, Органы управления
+J8;1;;SPARE_GPIO4;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
+J8;2;;SPARE_GPIO5;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
+J8;3;;SPARE_GPIO51;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
+J8;4;;SPARE_GPIO52;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
+J8;5;;+3V3_ESP;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
+J8;6;;GND;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
+TP4;1;;+3V3_TUNER;;;профиль board-signal.md, Состав: контрольные точки; TP4 - на узле после R23
+TP5;1;;PWR_SENSE;;;профиль board-signal.md, Состав: контрольные точки
+TP6;1;;SUM_L;;;профиль board-signal.md, Состав: контрольные точки
+TP7;1;;SUM_R;;;профиль board-signal.md, Состав: контрольные точки
+TP8;1;;GND;;;профиль board-signal.md, Состав: контрольные точки
