@@ -40,11 +40,13 @@ def text(kind, value, x, y, layer, hide=False):
             f'\t\t(effects (font (size 1 1) (thickness 0.15))))')
 
 
-def footprint(name, descr, attr, pads, body, note, holes=(), hole_d=3.2):
+def footprint(name, descr, attr, pads, body, note, holes=(), hole_d=3.2, extra=()):
     """pads: [(номер, x, y, тип)] где тип 'tht' (гнездо 2,54), 'wire'
     (провод 0,5 мм²: отверстие 0,9, площадка 2,1 — как Connector_Wire
-    SolderWire-0.5sqmm в библиотеке KiCad) или ('smd', w, h).
-    holes: [(x, y)] — крепёжные отверстия без металлизации диаметром hole_d."""
+    SolderWire-0.5sqmm в библиотеке KiCad), ('smd', w, h) или
+    ('oval', w, h, сверло) — выводная овальная площадка.
+    holes: [(x, y)] — крепёжные отверстия без металлизации диаметром hole_d.
+    extra: строки свойств посадочного места (после attr)."""
     x0, y0, x1, y1 = body
     # Шелкография и курьёр — по корпусу и по площадкам, что выходят за него
     # (у RRD-102 полуотверстия на самом краю): линия шелкографии не должна
@@ -63,6 +65,7 @@ def footprint(name, descr, attr, pads, body, note, holes=(), hole_d=3.2):
              text("Reference", "REF**", (x0 + x1) / 2, sy0 - 1.0, "F.SilkS"),
              text("Value", name, (x0 + x1) / 2, sy1 + 1.0, "F.Fab"),
              text("Datasheet", "", 0, 0, "F.Fab", hide=True),
+             *extra,
              rect("F.Fab", x0, y0, x1, y1, 0.1),
              rect("F.SilkS", sx0, sy0, sx1, sy1, 0.12),
              rect("F.CrtYd", sx0 - 0.38, sy0 - 0.38, sx1 + 0.38, sy1 + 0.38, 0.05)]
@@ -74,6 +77,10 @@ def footprint(name, descr, attr, pads, body, note, holes=(), hole_d=3.2):
             size, drill = ("2", "1") if kind == "tht" else ("2.1", "0.9")
             lines.append(f'\t(pad "{num}" thru_hole {shape} (at {fmt(x)} {fmt(y)}) (size {size} {size}) '
                          f'(drill {drill}) (layers "*.Cu" "*.Mask"))')
+        elif kind[0] == "oval":
+            _, w, h, drill = kind
+            lines.append(f'\t(pad "{num}" thru_hole oval (at {fmt(x)} {fmt(y)}) (size {fmt(w)} {fmt(h)}) '
+                         f'(drill {fmt(drill)}) (layers "*.Cu" "*.Mask"))')
         else:
             _, w, h = kind
             lines.append(f'\t(pad "{num}" smd rect (at {fmt(x)} {fmt(y)}) (size {fmt(w)} {fmt(h)}) '
@@ -203,6 +210,28 @@ def hw327():
                      holes=holes)
 
 
+def sw_tact_12x12_k2():
+    """Тактовая кнопка K2-1103DP-M4SW-04 (LCSC C128053), 12 x 12 мм, 4 вывода
+    с шагом 5,0 x 12,5 мм (корпус LCSC KEY-TH_4P-L12.0-W12.0-P5.00-LS12.5).
+
+    Какие выводы замкнуты всегда - ЗАМЕР оператора 2026-11-20 (прозвонка
+    купленной кнопки): пара через 5,0 мм (одна сторона), нажатие соединяет
+    стороны через 12,5 мм. У Button_Switch_THT:SW_PUSH-12mm библиотеки KiCad
+    одинаковые номера стоят через 12,5 мм - с ним кнопка была бы всегда
+    нажата. Здесь: «1» - пара через 5 мм внизу, «2» - пара вверху; одинаковые
+    номера - перемычка внутри детали (duplicate_pad_numbers_are_jumpers).
+    Начало - центр кнопки; пары вдоль оси X, чтобы кнопки стояли в ряд с
+    шагом 15 мм (площадки соседей не сходятся). Площадки 1,9 x 3,2 мм,
+    сверло 1,3 мм - как у SW_PUSH-12mm; под купленную кнопку не мерены,
+    ПРОВЕРИТЬ печатью 1:1."""
+    pad = ("oval", 1.9, 3.2, 1.3)
+    pads = [(1, -2.5, 6.25, pad), (1, 2.5, 6.25, pad), (2, -2.5, -6.25, pad), (2, 2.5, -6.25, pad)]
+    return footprint("SW_Tact_12x12_K2-1103DP", "Tactile switch 12x12 mm K2-1103DP-M4SW-04 (LCSC C128053), "
+                     "4 pins 5.0 x 12.5 mm; pads 1 = pair 5 mm apart (always connected, measured), "
+                     "VERIFY WITH 1:1 PRINT", "through_hole", pads, (-6.0, -6.0, 6.0, 6.0),
+                     "K2-1103DP 12x12 tact switch", extra=["	(duplicate_pad_numbers_are_jumpers yes)"])
+
+
 def mounting_hole_m3():
     """Крепёжное отверстие платы M3 (3,2 мм без металлизации). Своё, а не
     MountingHole_3.2mm_M3 из библиотеки KiCad: у того надпись H1-H4 на
@@ -245,7 +274,8 @@ def check_against_symbols():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
-    for make in (rrd102, gy_pcm5102a, mcp23017_cjmcu, weact_sy8205, hw327, mounting_hole_m3):
+    for make in (rrd102, gy_pcm5102a, mcp23017_cjmcu, weact_sy8205, hw327, sw_tact_12x12_k2,
+                 mounting_hole_m3):
         print(make())
     errors = check_against_symbols()
     print("площадки = выводы символов: " + ("всё сошлось" if not errors else "; ".join(errors)))

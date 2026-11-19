@@ -567,6 +567,27 @@ def links_signal():
     j[3] += amp_r
 
 
+FP_TACT_12 = "hybrid-radio:SW_Tact_12x12_K2-1103DP"
+
+
+@subcircuit
+def presets():
+    """Плата кнопок пресетов (своя с 2026-11-20, профиль board-presets.md):
+    8 тактовых кнопок K2-1103DP-M4SW-04 замыкают BTN_P1...BTN_P8 на GND.
+    J21 - ответная часть J7 сигнальной платы, JST XH 9: 1 - GND, 2...9 -
+    кнопки 1...8 (база промптов п. 3А, кабель 1 к 1). Вывод 1 кнопки -
+    площадки «1» посадочного места (пара, замкнутая всегда, - замер оператора
+    2026-11-20), вывод 2 - площадки «2»."""
+    j = Part("Connector_Generic", "Conn_01x09", ref="J21", value="PRESETS 1-8", footprint=xh(9))
+    j[1] += gnd
+    for i in range(1, 9):
+        line = Net.get(f"BTN_P{i}")
+        j[i + 1] += line
+        sw = Part("Switch", "SW_Push", value="K2-1103DP-M4SW-04", footprint=FP_TACT_12, **_ref(f"SW{i}"))
+        sw[1] += line
+        sw[2] += gnd
+
+
 # Крепёжные отверстия M3 ставятся в редакторе платы, а не здесь: деталь без
 # выводов роняет раскладку схемы в SKiDL 2.3.0 (schematics/place.py, ветка
 # «floating parts» создаёт Pin() без part).
@@ -593,6 +614,7 @@ indication_signal()
 links_power()
 links_signal()
 tuner_relay()           # после indication_power: D6 идёт за D3-D5
+presets()               # последней: обозначения J21, SW1-SW8 новые (база п. 5.4)
 
 if __name__ == "__main__":
     ERC()

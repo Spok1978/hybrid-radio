@@ -75,7 +75,30 @@ def swap_values(ref1, ref2):
     return mutate
 
 
+def set_footprint(ref, fp):
+    """Заменить посадочное место детали (в нетлисте - поле footprint)."""
+    def mutate(text):
+        pat = r'(\(comp\s*\(ref "%s"\).*?\(footprint ")([^"]*)(")' % re.escape(ref)
+        out, n = re.subn(pat, lambda m: m.group(1) + fp + m.group(3), text, count=1, flags=re.S)
+        assert n == 1, f"мутант не применился: у {ref} нет поля footprint"
+        return out
+    return mutate
+
+
 MUTANTS = {
+    "presets": [
+        # (a) контакты J21 - ответная часть J7, база промптов п. 3А
+        ("(a) контакты 1 и 2 разъёма J21 переставлены (GND и кнопка 1)", swap_pins("J21", "1", "2")),
+        ("(a) контакты 5 и 6 разъёма J21 переставлены", swap_pins("J21", "5", "6")),
+        ("(a) контакты 8 и 9 разъёма J21 переставлены", swap_pins("J21", "8", "9")),
+        # (b) кнопка «повёрнута»: посадочное место KiCad с нумерацией через 12,5 мм
+        ("(b) у SW3 посадочное место KiCad SW_PUSH-12mm (кнопка всегда нажата)",
+         set_footprint("SW3", "Button_Switch_THT:SW_PUSH-12mm")),
+        ("(b) выводы кнопки SW5 переставлены", swap_pins("SW5", "1", "2")),
+        # (c) кнопки 1 и 2 переставлены
+        ("(c) кнопка SW1 на линии BTN_P2", renet_pin("SW1", "1", "BTN_P2")),
+        ("(c) кнопка SW2 на линии BTN_P1", renet_pin("SW2", "1", "BTN_P1")),
+    ],
     "power": [
         ("контакты 1 и 2 клеммника J14 переставлены", swap_pins("J14", "1", "2")),
         ("контакты 2 и 3 клеммника J14 переставлены", swap_pins("J14", "2", "3")),

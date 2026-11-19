@@ -332,22 +332,42 @@ def place_label(board, rects, keep):
 def place_labels(board, rects):
     """Подписи разъёмов, клеммников, контрольных точек и светодиодов (база
     промптов, п. 6.3): тексты и места - список "labels" платы в boards.py.
-    Рамки подписей заносятся в rects, чтобы на них не легли обозначения."""
+    Рамки подписей заносятся в rects, чтобы на них не легли обозначения.
+    Пятый элемент подписи - слой: "silk" (по умолчанию), "cu" - зеркально в
+    меди B.Cu (односторонняя плата домашнего травления, текст виден на меди;
+    перенесено с платы current-loop проекта mlm-trainer, 2026-11-20), "both"."""
     labels = BOARDS[BOARD].get("labels", [])
-    for i, (text, x, y, rot) in enumerate(labels):
+    n = {"silk": 0, "cu": 0}
+    for i, (text, x, y, rot, *lay) in enumerate(labels):
+        layers = {"both": ("silk", "cu"), "silk": ("silk",), "cu": ("cu",)}[lay[0] if lay else "silk"]
+        for layer in layers:
+            t = pcbnew.PCB_TEXT(board)
+            t.SetText(text)
+            if layer == "cu":
+                t.SetLayer(pcbnew.B_Cu)
+                t.SetMirrored(True)
+                h_, th = CU_TEXT_H, CU_TEXT_T
+            else:
+                t.SetLayer(pcbnew.F_SilkS)
+                h_, th = LABEL_PIN_H, 0.15
+            t.SetTextSize(pcbnew.VECTOR2I(mm(h_), mm(h_)))
+            t.SetTextThickness(mm(th))
+            t.SetTextAngleDegrees(rot)
+            t.SetPosition(pcbnew.VECTOR2I(mm(X0 + x), mm(Y0 + y)))
+            board.Add(t)
+            n[layer] += 1
+        if "silk" not in layers:
+            continue            # медь - на нижней стороне, обозначениям не мешает
         w, h = len(text) * LABEL_PIN_H * 0.95 + 0.2, LABEL_PIN_H * 1.4
         if int(rot) % 180:
             w, h = h, w
-        t = pcbnew.PCB_TEXT(board)
-        t.SetText(text)
-        t.SetLayer(pcbnew.F_SilkS)
-        t.SetTextSize(pcbnew.VECTOR2I(mm(LABEL_PIN_H), mm(LABEL_PIN_H)))
-        t.SetTextThickness(mm(0.15))
-        t.SetTextAngleDegrees(rot)
-        t.SetPosition(pcbnew.VECTOR2I(mm(X0 + x), mm(Y0 + y)))
-        board.Add(t)
         rects[f"text{i}"] = (X0 + x - w / 2, Y0 + y - h / 2, X0 + x + w / 2, Y0 + y + h / 2)
-    print(f"подписей разъёмов и контактов: {len(labels)}")
+    print(f"подписей разъёмов и контактов: F.SilkS {n['silk']}, B.Cu {n['cu']}")
+
+
+# Текст в меди: высота 2,0 мм, линия 0,4 мм - как на плате current-loop
+# (решение оператора 2026-11-19 там; для платы кнопок - профиль board-presets.md).
+CU_TEXT_H, CU_TEXT_T = 2.0, 0.4
 
 
 LABEL_PIN_H = 1.0       # высота подписей контактов, мм (не меньше 1,0 - база промптов, п. 6.3)
