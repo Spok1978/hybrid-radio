@@ -426,8 +426,9 @@ def expander():
     j[1] += gnd
     for i, net in enumerate(presets):
         j[i + 2] += net
-    # J12 - только кнопка MODE на корпусе, провода паяются в плату.
-    j = Part("Connector_Generic", "Conn_01x02", ref="J12", value="BTN MODE", footprint=solder(2))
+    # J12 - только кнопка MODE на корпусе. Разъём JST XH (решение оператора
+    # 2026-11-25, было - площадки под пайку провода).
+    j = Part("Connector_Generic", "Conn_01x02", ref="J12", value="BTN MODE", footprint=xh(2))
     j[1] += mode
     j[2] += gnd
 
@@ -436,9 +437,13 @@ def expander():
 def controls():
     """Энкодеры, кнопка питания, резервные выводы. Внешние 10 кОм + 10 нФ
     на линиях A/B энкодеров: провода к панели длинные, внутренней
-    подтяжки ESP32 (~45 кОм) мало."""
+    подтяжки ESP32 (~45 кОм) мало.
+
+    J9-J12 - разъёмы JST XH, шаг 2,5 мм, как J7 и J8 (решение оператора
+    2026-11-25; было - площадки под пайку провода 0,25 мм2, шаг 4,2 мм).
+    Порядок контактов прежний."""
     for ref, a, b, sw in (("J9", enc1_a, enc1_b, enc1_sw), ("J10", enc2_a, enc2_b, enc2_sw)):
-        j = Part("Connector_Generic", "Conn_01x05", ref=ref, value="EC11", footprint=solder(5))
+        j = Part("Connector_Generic", "Conn_01x05", ref=ref, value="EC11", footprint=xh(5))
         j[1] += a
         j[2] += gnd        # C
         j[3] += b
@@ -448,7 +453,7 @@ def controls():
             R("10k", line, v3_esp)
             C("10n", line, gnd)
 
-    j = Part("Connector_Generic", "Conn_01x02", ref="J11", value="BTN PWR", footprint=solder(2))
+    j = Part("Connector_Generic", "Conn_01x02", ref="J11", value="BTN PWR", footprint=xh(2))
     j[1] += pwr_btn
     j[2] += gnd
 

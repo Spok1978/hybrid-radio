@@ -214,19 +214,19 @@ J3;26;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, 
 J3;29;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
 J3;33;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
 J3;40;;GND;;;docs/33:35-56 (таблица J3), профиль board-signal.md, Дефолты J3
-J9;1;A;ENC1_A;;;профиль board-signal.md, Органы управления
+J9;1;A;ENC1_A;;Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical;профиль board-signal.md, Органы управления; JST XH - решение оператора 2026-11-25
 J9;2;GND;GND;;;профиль board-signal.md, Органы управления
 J9;3;B;ENC1_B;;;профиль board-signal.md, Органы управления
 J9;4;SW;ENC1_SW;;;профиль board-signal.md, Органы управления
 J9;5;GND;GND;;;профиль board-signal.md, Органы управления
-J10;1;A;ENC2_A;;;профиль board-signal.md, Органы управления
+J10;1;A;ENC2_A;;Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical;профиль board-signal.md, Органы управления; JST XH - решение оператора 2026-11-25
 J10;2;GND;GND;;;профиль board-signal.md, Органы управления
 J10;3;B;ENC2_B;;;профиль board-signal.md, Органы управления
 J10;4;SW;ENC2_SW;;;профиль board-signal.md, Органы управления
 J10;5;GND;GND;;;профиль board-signal.md, Органы управления
-J11;1;SW;BTN_PWR;;;профиль board-signal.md, Органы управления
+J11;1;SW;BTN_PWR;;Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;профиль board-signal.md, Органы управления; JST XH - решение оператора 2026-11-25
 J11;2;GND;GND;;;профиль board-signal.md, Органы управления
-J12;1;SW;BTN_MODE;;Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm;профиль board-signal.md, Органы управления: J12 - только MODE
+J12;1;SW;BTN_MODE;;Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;профиль board-signal.md, Органы управления: J12 - только MODE
 J12;2;GND;GND;;;профиль board-signal.md, Органы управления
 J8;1;;SPARE_GPIO4;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND
 J8;2;;SPARE_GPIO5;;;профиль board-signal.md, Органы управления: J8 GPIO4, 5, 51, 52, ESP_3V3, GND

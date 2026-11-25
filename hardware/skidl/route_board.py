@@ -32,7 +32,7 @@ JAVA = Path(r"C:\Users\telen\tools\jdk-25.0.4.1+1-jre\bin\java.exe")
 FREEROUTING = Path(r"C:\Users\telen\tools\freerouting\freerouting-2.5.0.jar")
 
 sys.path.insert(0, str(Path(__file__).parent))
-from boards import layers_of, top_solderable  # noqa: E402
+from boards import BOARDS, layers_of, top_solderable  # noqa: E402
 
 LAYERS = layers_of(BOARD)
 
@@ -51,16 +51,17 @@ if LAYERS == 1:
         (preferred_direction_trace_costs 1.0) (against_preferred_direction_trace_costs 1.0))
     )"""
 else:
-    # Цена перехода 150 (было 50): каждый переход на самодельной плате -
-    # отверстие и проволочка. Подбор на сигнальной плате rev 2, 2026-11-14, с
-    # дорожками GND у J3 и U5 (dense_gnd_only): 80 - 36 переходов и 2 связи не
-    # разведены, 150 - 29 и всё разведено, 200 - 41 и 1 не разведена, 250 - 31,
-    # 350 - 23 и 2 не разведены. Результат при одном и том же задании
-    # повторяется (6 прогонов подряд).
+    # Цена перехода 250 (было 50): каждый переход на самодельной плате -
+    # отверстие и проволочка. Подбор на сигнальной плате с дорожками GND
+    # (dense_gnd_only): rev 2 (2026-11-14) - 80: 36 переходов и 2 связи не
+    # разведены, 150: 29 и всё разведено, 200: 41, 350: 23 и 2 не разведены;
+    # rev 3 с разъёмами XH (2026-11-25) - 100: 40, 150: 36 и 2 не разведены,
+    # 200: 32, 250: 28 и всё разведено, 300: 24, но 7 кусков земли отрезаны.
+    # Результат при одном и том же задании повторяется.
     AUTOROUTE = """
     (autoroute_settings
       (fanout off) (autoroute on) (postroute on) (vias on)
-      (via_costs 150) (plane_via_costs 5) (start_ripup_costs 100) (start_pass_no 1)
+      (via_costs 250) (plane_via_costs 5) (start_ripup_costs 100) (start_pass_no 1)
       (layer_rule F.Cu (active on) (preferred_direction horizontal)
         (preferred_direction_trace_costs 1.0) (against_preferred_direction_trace_costs 2.0))
       (layer_rule B.Cu (active on) (preferred_direction vertical)
@@ -186,6 +187,9 @@ def dense_gnd_only(text):
         block = text[m.start():block_end(text, m.start())]
         if ":" in name and not top_solderable(name.split("::")[0]) and pins_of.get(name, 0) >= DENSE_PINS:
             dense.update(re.findall(r'\(place (\S+) ', block))
+    # Детали, выводы GND которых заливка тоже оставляла отрезанными (их
+    # перечисляет boards.py, ключ "gnd_tracks"; находит check_two_sided.py).
+    dense.update(BOARDS[BOARD].get("gnd_tracks", []))
     a = text.index("(net /GND")
     b = block_end(text, a)
     pins = re.findall(r'[\w]+-\w+', re.search(r'\(pins([^)]*)\)', text[a:b]).group(1))
@@ -431,16 +435,21 @@ def chamfer(board, tracks):
     import math
     ends = {}
     for t in tracks:
+        if t.GetLength() < pcbnew.FromMM(0.05):
+            continue      # огрызок нулевой длины у стыка не мешает найти угол (2026-11-25: угол 45 град у GND)
         for which in ("s", "e"):
             p = t.GetStart() if which == "s" else t.GetEnd()
-            ends.setdefault((p.x, p.y, t.GetLayer(), t.GetNetCode()), []).append((t, which))
+            # Ключ - с точностью 1 мкм: Freerouting стыкует отрезки через
+            # огрызки 0,1 мкм, и концы расходятся на 100 нм (2026-11-25).
+            key = (round(p.x / 1000) * 1000, round(p.y / 1000) * 1000, t.GetLayer(), t.GetNetCode())
+            ends.setdefault(key, []).append((t, which))
     blocked = set()
     for v in board.GetTracks():
         if v.GetClass() == "PCB_VIA":
-            blocked.add((v.GetPosition().x, v.GetPosition().y))
+            blocked.add((round(v.GetPosition().x / 1000) * 1000, round(v.GetPosition().y / 1000) * 1000))
     for f in board.GetFootprints():
         for p in f.Pads():
-            blocked.add((p.GetPosition().x, p.GetPosition().y))
+            blocked.add((round(p.GetPosition().x / 1000) * 1000, round(p.GetPosition().y / 1000) * 1000))
     jobs, used = [], set()
     for (x, y, layer, net), lst in ends.items():
         if len(lst) != 2 or (x, y) in blocked:

@@ -18,10 +18,10 @@ J3;to P4 J3;Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical
 J4;ANT;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
 J7;PRESETS 1-8;Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical
 J8;SPARE;Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical
-J9;EC11;Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm
-J10;EC11;Connector_Wire:SolderWire-0.25sqmm_1x05_P4.2mm_D0.65mm_OD1.7mm
-J11;BTN PWR;Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm
-J12;BTN MODE;Connector_Wire:SolderWire-0.25sqmm_1x02_P4.2mm_D0.65mm_OD1.7mm
+J9;EC11;Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+J10;EC11;Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
+J11;BTN PWR;Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
+J12;BTN MODE;Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
 J15;FROM POWER;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal
 J16;AMP IN;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal
 K1;G5V-2-H1 5V DNP;Relay_THT:Relay_DPDT_Omron_G5V-2
