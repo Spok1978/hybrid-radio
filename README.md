@@ -65,6 +65,12 @@ Q13 закрыт 2026-08-26 — [25](docs/25-station-storage.md), §9.
 | [16-connection-list.md](docs/16-connection-list.md) | *Неактуально (ревизия на Pi).* Перечень соединений «откуда → куда» |
 | [17-audit-response-wiring.md](docs/17-audit-response-wiring.md) | *Неактуально (ревизия на Pi).* Ответ на три внешних разбора схемы |
 | [18-similar-projects.md](docs/18-similar-projects.md) | Разбор двух похожих гибридных приёмников: что забрали, что отклонили |
+| [40-signal-board-decisions-2026-11-28.md](docs/40-signal-board-decisions-2026-11-28.md) | **Решения 2026-11-28**: питание, сон и пробуждение, одна кнопка, резервы на сигнальной плате, что отложено до измерений |
+| [39-relay-source-selector.md](docs/39-relay-source-selector.md) | Резервный релейный переключатель источников (G6K-2P): развести, не распаивать |
+| [38-supervisor-and-i2c-buffer.md](docs/38-supervisor-and-i2c-buffer.md) | Супервизор 12 В TPS3808 (развести, не паять) и буфер I²C TCA9617B (отклонён) |
+| [37-firmware-power-loss.md](docs/37-firmware-power-loss.md) | Задание прошивке: пропадание и возврат 12 В (внесено в код, на железе не проверено) |
+| [36-power-loss-analysis.md](docs/36-power-loss-analysis.md) | Анализ питания P4 при пропадании/возврате 12 В; модель — `tools/power-sim/` |
+| [reviews/](docs/reviews/) | Бриф и два внешних разбора сигнальной платы (2026-11-28) |
 | [35-carrier-boards-parts.md](docs/35-carrier-boards-parts.md) | **Доп. платы: состав и перечень деталей** (91 деталь, три платы) |
 | [33-carrier-board.md](docs/33-carrier-board.md) | **Доп. платы к P4**: схема, распиновка гребёнки J3, модули, разводка плат |
 | [30-pin-assignment.md](docs/30-pin-assignment.md) | **Раскладка выводов**: две готовые конфигурации до конкретного GPIO, с расширителем портов и без |
