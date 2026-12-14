@@ -3,8 +3,8 @@ C10;4u7 25V;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm
 C11;4u7 25V;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm
 C12;100p C0G;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 C13;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
-C14;3u3 film 63V;Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3
-C18;3u3 film 63V;Capacitor_THT:C_Rect_L18.0mm_W8.0mm_P15.00mm_FKS3_FKP3
+C14;3u3 film 63V;hybrid-radio:C_Film_K73-17_L21.0mm_W7.0mm_P20.30mm
+C18;3u3 film 63V;hybrid-radio:C_Film_K73-17_L21.0mm_W7.0mm_P20.30mm
 C22;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 C23;10n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 C24;10n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
@@ -12,7 +12,10 @@ C25;10n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 C26;10n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 C27;100n;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 C28;10u;Capacitor_THT:CP_Radial_D5.0mm_P2.00mm
+C29;10n DNP;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
+C30;100n DNP;Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm
 D6;1N4148 DNP;Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
+D7;1N4148 DNP;Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal
 FB2;bead;Inductor_THT:L_Axial_L5.3mm_D2.2mm_P10.16mm_Horizontal_Vishay_IM-1
 J3;to P4 J3;Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical
 J4;ANT;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2_1x02_P5.00mm_Horizontal
@@ -20,29 +23,42 @@ J7;PRESETS 1-8;Connector_JST:JST_XH_B9B-XH-A_1x09_P2.50mm_Vertical
 J8;SPARE;Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical
 J9;EC11;Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
 J10;EC11;Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical
-J11;BTN PWR;Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
 J12;BTN MODE;Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical
 J15;FROM POWER;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-4_1x04_P5.00mm_Horizontal
 J16;AMP IN;TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3_1x03_P5.00mm_Horizontal
-K1;G5V-2-H1 5V DNP;Relay_THT:Relay_DPDT_Omron_G5V-2
+K1;G6K-2F-Y DC5 DNP;Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y
+K2;G6K-2F-Y DC5 DNP;Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y
 Q2;2N3904 DNP;Package_TO_SOT_THT:TO-92_Inline_Wide
+Q3;2N3904 DNP;Package_TO_SOT_THT:TO-92_Inline_Wide
 R4;47;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R5;47;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R6;47;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R7;1k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-R8;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R8;22k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R9;100k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R10;1k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-R11;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R11;22k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R12;100k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-R14;100k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R14;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R16;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R17;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R18;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R19;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R23;10;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
-R25;1k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R25;680 DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 R26;100k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R27;11k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R28;3k3 DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R29;11k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R30;3k3 DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R31;680 DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R32;100k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R33;43k 1% DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R34;10k 1% DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R35;820k 1% DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R36;100k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R37;100k DNP;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
+R38;10k;Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal
 RV1;10k 3296W;Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical
 RV2;10k 3296W;Potentiometer_THT:Potentiometer_Bourns_3296W_Vertical
 TP4;+3V3_TUNER;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
@@ -53,3 +69,4 @@ TP8;GND;TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
 U3;RRD-102;hybrid-radio:RRD-102
 U4;GY-PCM5102A;hybrid-radio:GY-PCM5102A
 U5;MCP23017-CJMCU;hybrid-radio:MCP23017-CJMCU
+U6;TPS3808G01DBVR DNP;Package_TO_SOT_SMD:SOT-23-6

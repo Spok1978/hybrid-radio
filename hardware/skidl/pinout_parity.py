@@ -100,7 +100,8 @@ def check(netlist, board="all"):
         if fp and fp != got_fp:
             errors.append(f"манифест:{line}: {ref} посадочное {got_fp!r}, ждали {fp!r}")
         got_net = pin_net.get((ref, pin))
-        if got_net != net:
+        want_net = None if net == "-" else net  # "-" = вывод не подключен
+        if got_net != want_net:
             errors.append(f"манифест:{line}: {label} на цепи {got_net}, ждали {net}")
         pads = footprint_pads(got_fp)
         if pads is None:

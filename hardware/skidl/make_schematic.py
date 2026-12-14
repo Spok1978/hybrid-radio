@@ -39,7 +39,7 @@ BLOCK_TITLES = OrderedDict([
     ("dac1", "ЦАП GY-PCM5102A"),
     ("mixer_channel1", "Микшер, левый канал"),
     ("mixer_channel2", "Микшер, правый канал"),
-    ("tuner_relay1", "Реле отключения тюнера (места, НЕ УСТАНАВЛИВАТЬ)"),
+    ("tuner_relay1", "Релейный вариант R микшера K1 и глушение K2 (места, НЕ УСТАНАВЛИВАТЬ)"),
     ("expander1", "Расширитель MCP23017"),
     ("controls1", "Энкодеры, кнопки, резерв"),
     ("ribbon1", "Шлейф к гребёнке J3 платы P4"),
@@ -47,6 +47,7 @@ BLOCK_TITLES = OrderedDict([
     ("indication_signal1", "Контрольные точки"),
     ("links_power1", "Разъёмы: 12 В на усилитель; 5 В, PWR_SENSE, 3,3 В на сигнальную"),
     ("links_signal1", "Разъёмы: питание с платы питания, вход модуля усилителя"),
+    ("supervisor1", "Супервизор 12 В U6 TPS3808 (место, НЕ УСТАНАВЛИВАТЬ); R38 10 кОм - по умолчанию"),
     ("presets1", "Плата кнопок пресетов: 8 кнопок, J21 к J7 сигнальной"),
 ])
 
@@ -57,11 +58,14 @@ NOTES = {
                      "и держатель предохранителя 5x20 (J19) стоят на корпусе"],
     "dac1": ["Перемычки H1L-H4L и SCK на обороте модуля РАЗОМКНУТЬ:",
              "FLT/DEMP/FMT/XSMT задаются с этой платы; XSMT - GPIO49, R14 держит ЦАП заглушённым"],
-    "tuner_relay1": ["K1, Q2, D6, R25, R26 (DNP) не устанавливать. Без реле - две проволочные",
-                     "перемычки в отверстия K1: 4-6 и 11-13. Купленное реле прозвонить"],
+    "tuner_relay1": ["Вариант S (по умолчанию): R7, R8, R10, R11 ставить; все детали этого блока (DNP) не ставить.",
+                     "Вариант R: R7, R8, R10, R11 снять; K1, Q2, D6, R25-R30 поставить. K2, Q3, D7, R31, R32 - глушение,",
+                     "можно в любом варианте. Перемычки на площадки K1/K2 НЕ СТАВИТЬ: замкнут чужие цепи (G6K: 4 - DAC_L_DIV, 6 - SUM_R)"],
     "tuner1": ["C на LOUT/ROUT обязательны: у RDA5807M на выходах ~1,05 В постоянки"],
     "expander1": ["GPA7 и GPB7 — только выходы (Microchip DS20001952E): кнопки не подключать;",
-                  "GPB7 - выход на ключ реле K1"],
+                  "GPB7 - ключ реле K1 (RELAY_DRV), GPA7 - ключ реле глушения K2 (MUTE_DRV)"],
+    "supervisor1": ["U6, R33-R37, C29, C30 (DNP) не устанавливать; R38 10 кОм (PWR_SENSE -> PWR_OK, GPIO3) стоит.",
+                    "При установке U6 и обвязки R38 СНЯТЬ"],
 }
 NOTE_LINE = 2.54
 
@@ -268,6 +272,31 @@ def ref_key(ref):
     return (m.group(1), int(m.group(2))) if m else (ref, 0)
 
 
+def add_gnd_flag(comps, pin_net, all_refs):
+    """Схема одной платы: если на ней есть GND, а PWR_FLAG на GND нет, добавить
+    флаг только в эту схему (решение оператора 2026-11-28, вариант (б)).
+    Флаг GND в нетлисте один (#FLG2, плата питания): второй на общей схеме -
+    ошибка ERC power_out <-> power_out, а без флага схема сигнальной платы
+    даёт power_pin_not_driven на выводе GND супервизора U6. Нетлист и общая
+    схема не меняются. Обозначение - следующий свободный номер #FLG нетлиста."""
+    refs = {c["ref"] for c in comps}
+    on_gnd = [c for c in comps if any(pin_net.get((c["ref"], p)) == "GND"
+                                      for (r, p) in pin_net if r == c["ref"])]
+    if not on_gnd:
+        return
+    if any(c["ref"].startswith("#FLG") and pin_net.get((c["ref"], "1")) == "GND" for c in comps):
+        return
+    nums = [int(m.group(1)) for r in all_refs if (m := re.match(r"#FLG(\d+)$", r))]
+    ref = f"#FLG{max(nums, default=0) + 1}"
+    assert ref not in refs
+    order = list(BLOCK_TITLES)
+    block = min((c["block"] for c in on_gnd),
+                key=lambda b: order.index(b) if b in order else len(order))
+    comps.append({"ref": ref, "value": "PWR_FLAG", "footprint": "", "lib": "power",
+                  "part": "PWR_FLAG", "block": block})
+    pin_net[(ref, "1")] = "GND"
+
+
 def build(sch=None, keep_block=None, title="IP-Radio: вся схема (две платы)", rev=""):
     """Схема целиком или только детали одной платы (keep_block(блок) -> bool).
     Имя проекта в экземплярах символов = имя файла схемы без расширения."""
@@ -276,7 +305,9 @@ def build(sch=None, keep_block=None, title="IP-Radio: вся схема (две 
     sheet_title = title        # ниже title занят заголовками блоков
     comps, pin_net = read_netlist()
     if keep_block:
+        all_refs = [c["ref"] for c in comps]
         comps = [c for c in comps if keep_block(c["block"])]
+        add_gnd_flag(comps, pin_net, all_refs)
     lib_symbols, items = {}, []
     root_uuid = new_uuid()
 

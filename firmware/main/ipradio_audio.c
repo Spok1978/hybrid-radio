@@ -115,7 +115,8 @@ esp_err_t ipradio_audio_apply(const ipradio_snapshot_t *snap)
 
 esp_err_t ipradio_audio_amp_enable(bool on)
 {
-    /* SD у TPA3118: низкий уровень переводит выходы в Hi-Z. */
+    /* GPIO49 -> XSMT ЦАП PCM5102A: низкий уровень глушит ЦАП (у модуля
+     * TPA3116 линии отключения нет, см. board_pins.h). */
     return gpio_set_level(PIN_AMP_SD, on ? 1 : 0);
 }
 

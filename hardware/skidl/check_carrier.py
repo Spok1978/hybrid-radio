@@ -38,14 +38,34 @@ FIRMWARE_TO_NET = {
     "PIN_I2S_BCK": "I2S_BCK", "PIN_I2S_LRCK": "I2S_LRCK", "PIN_I2S_DIN": "I2S_DIN",
     # GPIO49 с 2026-11-13 - вывод XSMT ЦАП (линии отключения у модуля усилителя
     # нет). Макрос в board_pins.h пока зовётся PIN_AMP_SD - вопрос оператору.
-    "PIN_AMP_SD": "DAC_XSMT", "PIN_POWER_BUTTON": "BTN_PWR",
+    "PIN_AMP_SD": "DAC_XSMT",
+    # Признак 12 В на GPIO3 (J3-12) с rev 5 сигнальной платы (решение оператора
+    # 2026-11-28): цепь PWR_OK - PWR_SENSE через R38 0 Ом или RESET супервизора U6.
+    "PIN_PWR_SENSE": "PWR_OK",
     "PIN_ENC1_A": "ENC1_A", "PIN_ENC1_B": "ENC1_B", "PIN_ENC1_BTN": "ENC1_SW",
     "PIN_ENC2_A": "ENC2_A", "PIN_ENC2_B": "ENC2_B", "PIN_ENC2_BTN": "ENC2_SW",
 }
-# В прошивке этих макросов ещё нет — назначения из docs/30 (вариант 1) и docs/33.
-DOC_ONLY = {"GPIO32": "EXP_INT", "GPIO50": "PWR_SENSE"}
+# Макросы прошивки без своей цепи на плате: (макрос, почему). Проверка печатает
+# их строкой SKIP и не падает. Кнопка питания снята с платы решением оператора
+# 2026-11-28 (J11 и BTN_PWR убраны, выключатель 12 В - J18 на плате питания);
+# макрос в board_pins.h оставлен до переделки прошивки и равен PIN_PWR_SENSE.
+NO_NET = {"PIN_POWER_BUTTON": "J11/BTN_PWR сняты 2026-11-28; макрос делит GPIO с PIN_PWR_SENSE"}
+# В прошивке этих макросов ещё нет — назначения из docs/30 (вариант 1).
+DOC_ONLY = {"GPIO32": "EXP_INT"}
 
-MUST_BE_FREE = {1, 3, 7, 8, 9, 21, 23, 25, 27, 28, 30}
+# 11 (GPIO5): с rev 6 не подключается - резерв J8 перенесён на GPIO50 (J3-34),
+# решение оператора 2026-12-14. (В rev 5 свободным был 34.)
+MUST_BE_FREE = {1, 3, 7, 8, 9, 11, 21, 23, 25, 27, 28, 30}
+
+# Резерв J8 (решение оператора 2026-12-14): GPIO -> (цепь, контакт J8). Контакт
+# J3 берётся из таблицы Waveshare, цепь обязана соединять ровно J3 и J8.
+SPARE = {"GPIO4": ("SPARE_GPIO4", 1), "GPIO50": ("SPARE_GPIO50", 2),
+         "GPIO51": ("SPARE_GPIO51", 3), "GPIO52": ("SPARE_GPIO52", 4)}
+
+# Назначение I2S по решению оператора 2026-12-14, независимо от board_pins.h:
+# сверка с прошивкой ловит расхождение схемы и прошивки, эта - перестановку
+# в обоих местах сразу. GPIO -> цепь.
+I2S_FIXED = {"GPIO46": "I2S_BCK", "GPIO47": "I2S_DIN", "GPIO48": "I2S_LRCK"}
 
 # Цепь питания -> (обозначение, вывод), которые обязаны на ней быть.
 POWER = {
@@ -114,12 +134,33 @@ def main():
         print(f"{'OK ' if ok else 'ERR'} {macro:18} = {gpio:7} -> J3.{p} -> {got}")
         if not ok:
             errors.append(f"{macro}: ждали {net}, на J3.{p} {got}")
+    for macro, why in NO_NET.items():
+        if macro not in defines:
+            print(f"SKIP {macro:17} - нет в board_pins.h ({why})")
+            continue
+        gpio = f"GPIO{defines[macro]}"
+        p = gpio_to_j3.get(gpio)
+        print(f"SKIP {macro:17} = {gpio:7} -> J3.{p} -> {j3(p) if p else None} (своей цепи нет: {why})")
     for gpio, net in DOC_ONLY.items():
         p = gpio_to_j3[gpio]
         ok = j3(p) == net
         print(f"{'OK ' if ok else 'ERR'} {'(docs) ' + net:18} = {gpio:7} -> J3.{p} -> {j3(p)}")
         if not ok:
             errors.append(f"{gpio}: ждали {net}, на J3.{p} {j3(p)}")
+    for gpio, net in I2S_FIXED.items():
+        p = gpio_to_j3[gpio]
+        ok = j3(p) == net
+        print(f"{'OK ' if ok else 'ERR'} {'(rev6) ' + net:18} = {gpio:7} -> J3.{p} -> {j3(p)}")
+        if not ok:
+            errors.append(f"{gpio}: ждали {net} (решение 2026-12-14), на J3.{p} {j3(p)}")
+    for gpio, (net, j8) in SPARE.items():
+        p = gpio_to_j3[gpio]
+        want = {("J3", str(p)), ("J8", str(j8))}
+        got = nets.get(net, set())
+        ok = got == want
+        print(f"{'OK ' if ok else 'ERR'} {'(J8) ' + net:18} = {gpio:7} -> J3.{p} + J8.{j8}")
+        if not ok:
+            errors.append(f"{net}: ждали {sorted(want)}, есть {sorted(got)}")
 
     for p, sig in WAVESHARE_J3.items():
         got = j3(p)
@@ -135,17 +176,24 @@ def main():
             if node not in nets.get(net, set()):
                 errors.append(f"{node[0]}.{node[1]} не на {net} (на {pin_net.get(node)})")
     # GPA7 (U5.30) и GPB7 (U5.20) у MCP23017 — только выходы (Microchip
-    # DS20001952E); к кнопкам их подключать нельзя. GPA7 свободен; GPB7 —
-    # выход на ключ реле K1 (решение оператора 2026-11-13): на его цепи
-    # RELAY_DRV разрешён только резистор базы R25.
-    if pin_net.get(("U5", "30")) not in (None, "__NOCONNECT"):
-        errors.append(f"U5.30 (GPA7, только выход) подключён к {pin_net[('U5', '30')]}")
-    gpb7 = pin_net.get(("U5", "20"))
-    if gpb7 not in (None, "__NOCONNECT"):
-        others = nets.get(gpb7, set()) - {("U5", "20")}
-        if gpb7 != "RELAY_DRV" or others != {("R25", "1")}:
-            errors.append(f"U5.20 (GPB7, только выход) на цепи {gpb7} с {sorted(others)}; "
-                          f"разрешено только RELAY_DRV с R25.1")
+    # DS20001952E); к кнопкам их подключать нельзя. GPB7 — выход на ключ реле
+    # K1 (решение оператора 2026-11-13), GPA7 — на ключ реле глушения K2
+    # (решение оператора 2026-11-28, docs/39 §3): на их цепях разрешён только
+    # резистор базы своего ключа.
+    for pin, line, want_net, want_r in (("20", "GPB7", "RELAY_DRV", ("R25", "1")),
+                                        ("30", "GPA7", "MUTE_DRV", ("R31", "1"))):
+        got = pin_net.get(("U5", pin))
+        others = nets.get(got, set()) - {("U5", pin)}
+        if got != want_net or others != {want_r}:
+            errors.append(f"U5.{pin} ({line}, только выход) на цепи {got} с {sorted(others)}; "
+                          f"разрешено только {want_net} с {want_r[0]}.{want_r[1]}")
+    # PWR_OK (J3-12, GPIO3): перемычка R38 0 Ом с PWR_SENSE, RESET U6, Rh R35,
+    # подтяжка Rp R36 (решение оператора 2026-11-28, docs/38 §1).
+    want = {("J3", "12"), ("R38", "2"), ("U6", "1"), ("R35", "1"), ("R36", "1")}
+    if nets.get("PWR_OK", set()) != want:
+        errors.append(f"PWR_OK: ждали {sorted(want)}, есть {sorted(nets.get('PWR_OK', set()))}")
+    if ("R38", "1") not in nets.get("PWR_SENSE", set()):
+        errors.append(f"R38.1 (перемычка 0 Ом) не на PWR_SENSE (на {pin_net.get(('R38', '1'))})")
     # XSMT ЦАП (U4.13) — на GPIO49 напрямую, без последовательного резистора
     # (TI SLAS859C, с. 16: фронт короче 20 нс), с R14 на землю.
     if nets.get("DAC_XSMT", set()) != {("J3", "32"), ("U4", "13"), ("R14", "1")}:

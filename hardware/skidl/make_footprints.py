@@ -238,6 +238,26 @@ def sw_tact_12x12_k2():
                      "K2-1103DP 12x12 tact switch", extra=["	(duplicate_pad_numbers_are_jumpers yes)"])
 
 
+def c_film_k73_17():
+    """Плёночный конденсатор К73-17 3,3 мкФ 63 В (C14, C18) - ЗАМЕР оператора
+    2026-11-27 купленных деталей: корпус 21 x 7 мм, высота 16,5 мм, выводы
+    радиальные, 21 мм между ножками по наружным краям, ножка 0,7 мм ->
+    шаг центров 21 - 0,7 = 20,3 мм. В Capacitor_THT KiCad 10 корпуса длиной
+    21 мм нет (есть L18 и L19 с шагом 15 мм).
+    Сверло 1,0 мм: ножке 0,7 мм запас 0,3 мм на диаметр под разброс шага
+    и гибку. Площадка 2,0 мм -> кольцо (2,0 - 1,0) / 2 = 0,5 мм при минимуме
+    0,25 (make_boards.py, min_via_annular_width) - как у гнёзд 2,54 в этом
+    файле. Обе площадки круглые: конденсатор неполярный. Ножки у торцов,
+    площадки выходят за корпус на 0,65 мм - шелкография обходит их."""
+    pad = ("oval", 2.0, 2.0, 1.0)
+    pitch = 21.0 - 0.7
+    pads = [(1, -pitch / 2, 0.0, pad), (2, pitch / 2, 0.0, pad)]
+    return footprint("C_Film_K73-17_L21.0mm_W7.0mm_P20.30mm",
+                     "Film capacitor K73-17 3.3uF 63V, body 21 x 7 x 16.5 mm, radial leads 0.7 mm, "
+                     "pitch 20.3 mm (operator measurement 2026-11-27)", "through_hole",
+                     pads, (-10.5, -3.5, 10.5, 3.5), "K73-17 film capacitor L21 W7 P20.3")
+
+
 def mounting_hole_m3():
     """Крепёжное отверстие платы M3 (3,2 мм без металлизации). Своё, а не
     MountingHole_3.2mm_M3 из библиотеки KiCad: у того надпись H1-H4 на
@@ -281,7 +301,7 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
     for make in (rrd102, gy_pcm5102a, mcp23017_cjmcu, weact_sy8205, hw327, sw_tact_12x12_k2,
-                 mounting_hole_m3):
+                 c_film_k73_17, mounting_hole_m3):
         print(make())
     errors = check_against_symbols()
     print("площадки = выводы символов: " + ("всё сошлось" if not errors else "; ".join(errors)))

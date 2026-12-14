@@ -31,30 +31,44 @@ CLASSES = {"Default": 0.6, "POWER_12V": 2.5, "POWER_5V": 1.5, "SPEAKER": 1.5, "G
 PATTERNS = [("POWER_12V", p) for p in ("/+12V", "/+12V_IN", "/12V_SW", "/12V_FUSED")] + \
            [("POWER_5V", "/+5V"), ("SPEAKER", "/SPK_*"), ("GND", "/GND")]
 CLEARANCE = 0.4      # 0,5 нарушают сами стандартные посадочные места (C P2.00, USB-A)
+CLASS_VIA = (2.0, 0.8)      # «виа» = отверстие под перемычку
+# Кольцо 0,25: у стандартных гнёзд 2,54 и разъёмов площадка 1,7 при
+# сверле 1,0 — кольцо 0,35; меньше 0,25 травить дома рискованно.
+# Дорожка 0,4: Freerouting сужает дорожку у площадок (до 0,45 у класса 0,6).
+# Зазор 0,3: у SOT-89 (HT7333, плата питания) между площадками 0,347 мм.
+DESIGN = dict(min_clearance=0.3, min_track_width=0.4, min_via_diameter=1.6,
+              min_through_hole_diameter=0.6, min_via_annular_width=0.25,
+              min_copper_edge_clearance=1.0, min_hole_clearance=0.5, min_hole_to_hole=0.5)
+
+
+def rules_of(name):
+    """Правила платы: ключ "rules" в boards.py поверх чисел этого файла
+    (сигнальная rev 6 - решения оператора 2026-12-14; power и presets ключа
+    не имеют и получают числа выше без изменений)."""
+    r = BOARDS[name].get("rules", {})
+    return {"classes": {**CLASSES, **r.get("class_width", {})},
+            "clearance": r.get("class_clearance", CLEARANCE),
+            "via": tuple(r.get("class_via", CLASS_VIA)),
+            "design": {**DESIGN, **r.get("design", {})}}
 
 
 def project(name):
+    rules = rules_of(name)
     d = json.loads(TEMPLATE.read_text(encoding="utf-8"))
     d.setdefault("meta", {})["filename"] = f"{name}.kicad_pro"
     ns = d["net_settings"]
     base = ns["classes"][0]
     classes = []
-    for i, (cname, width) in enumerate(CLASSES.items()):
+    for i, (cname, width) in enumerate(rules["classes"].items()):
         c = dict(base)
-        c.update(name=cname, track_width=width, clearance=CLEARANCE,
-                 via_diameter=2.0, via_drill=0.8,     # «виа» = отверстие под перемычку
+        c.update(name=cname, track_width=width, clearance=rules["clearance"],
+                 via_diameter=rules["via"][0], via_drill=rules["via"][1],
                  priority=2147483647 if cname == "Default" else i)
         classes.append(c)
     ns["classes"] = classes
     ns["netclass_patterns"] = [{"netclass": c, "pattern": p} for c, p in PATTERNS]
     r = d["board"]["design_settings"]["rules"]
-    # Кольцо 0,25: у стандартных гнёзд 2,54 и разъёмов площадка 1,7 при
-    # сверле 1,0 — кольцо 0,35; меньше 0,25 травить дома рискованно.
-    # Дорожка 0,4: Freerouting сужает дорожку у площадок (до 0,45 у класса 0,6).
-    # Зазор 0,3: у SOT-89 (HT7333, плата питания) между площадками 0,347 мм.
-    r.update(min_clearance=0.3, min_track_width=0.4, min_via_diameter=1.6,
-             min_through_hole_diameter=0.6, min_via_annular_width=0.25,
-             min_copper_edge_clearance=1.0, min_hole_clearance=0.5, min_hole_to_hole=0.5)
+    r.update(rules["design"])
     return json.dumps(d, indent=2, ensure_ascii=False)
 
 

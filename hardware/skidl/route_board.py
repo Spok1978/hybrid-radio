@@ -32,9 +32,10 @@ JAVA = Path(r"C:\Users\telen\tools\jdk-25.0.4.1+1-jre\bin\java.exe")
 FREEROUTING = Path(r"C:\Users\telen\tools\freerouting\freerouting-2.5.0.jar")
 
 sys.path.insert(0, str(Path(__file__).parent))
-from boards import BOARDS, layers_of, top_solderable  # noqa: E402
+from boards import BOARDS, layers_of, plated, top_solderable  # noqa: E402
 
 LAYERS = layers_of(BOARD)
+PLATED = plated(BOARD)      # фабричная плата: выводы и переходы соединяют слои сами
 
 # Настройки автотрассировки в формате Specctra, как их пишет сам Freerouting.
 # Односторонняя плата: F.Cu выключен, переходы запрещены. Двусторонняя:
@@ -273,12 +274,14 @@ def main():
     if n != 1:
         sys.exit("не нашёл конец (structure перед (placement в DSN")
     text = inset_boundary(text)
-    if LAYERS == 1:
+    if LAYERS == 1 or PLATED:
         # Односторонняя плата: землю соединяет заливка (add_gnd_zone.py), а не
         # дорожки. Freerouting, разводя GND дорожками, занимал место у силовых
         # цепей - 12V_FUSED оставалась шириной 1,25 мм на 9 мм (2026-11-13).
         # Цепь GND из задания убирается: её площадки остаются препятствиями.
         # Что заливка соединила все площадки GND, проверяет DRC (unconnected).
+        # Металлизированная двусторонняя (boards.plated) - так же: вывод GND
+        # соединён с заливкой обоих слоёв, ограничений «только снизу» нет.
         for head in ("(net /GND", "(class GND"):
             text = drop_block(text, head)
     else:
@@ -372,7 +375,7 @@ def class_widen(state_path):
     for t in board.GetTracks():
         if t.GetClass() != "PCB_TRACK":
             continue
-        if LAYERS == 2 and t.GetNetname() == "/GND":
+        if LAYERS == 2 and not PLATED and t.GetNetname() == "/GND":
             continue        # дорожки GND двусторонней платы - 0,6 мм намеренно (dense_gnd_only)
         want = pcbnew.FromMM(CLASSES.get(t.GetNetClassName(), CLASSES["Default"]))
         if t.GetWidth() < want:
@@ -486,9 +489,150 @@ def chamfer(board, tracks):
     return len(jobs)
 
 
+def split_t_junctions(board, tracks):
+    """Конец отрезка, лежащий в середине другого отрезка той же цепи и слоя
+    (Т-узел без стыка), - разбить сквозной отрезок в этой точке, чтобы узел
+    стал стыком трёх отрезков и его увидел fix_acute_tees() (сигнальная
+    rev 6, 2026-12-14: TUNER_L у (201,2; 86,5), +3V3_ESP у (72; 62) и у
+    (95,2; 88,0) - copper_angles.py находил острые клинья, --tees - нет).
+    Сначала расчёт, потом правки (объекты pcbnew «пустеют» после Add).
+    Возвращает число разбиений."""
+    import math
+    segs = [t for t in tracks if t.GetLength() >= pcbnew.FromMM(0.05)]
+    ends = [(t.GetNetCode(), t.GetLayer(), q.x, q.y) for t in segs for q in (t.GetStart(), t.GetEnd())]
+    jobs = {}
+    for net, layer, x, y in ends:
+        for s in segs:
+            if s.GetNetCode() != net or s.GetLayer() != layer:
+                continue
+            a, c = s.GetStart(), s.GetEnd()
+            ax, ay, cx, cy = a.x, a.y, c.x, c.y
+            L2 = (cx - ax) ** 2 + (cy - ay) ** 2
+            u = ((x - ax) * (cx - ax) + (y - ay) * (cy - ay)) / L2
+            L = math.sqrt(L2)
+            if u * L < pcbnew.FromMM(0.05) or (1 - u) * L < pcbnew.FromMM(0.05):
+                continue                                  # у конца - обычный стык
+            if math.hypot(ax + u * (cx - ax) - x, ay + u * (cy - ay) - y) > 1000:   # 1 мкм
+                continue
+            jobs.setdefault(id(s), (s, []))[1].append((u, int(x), int(y)))
+    n = 0
+    for s, pts in jobs.values():
+        far = pcbnew.VECTOR2I(int(s.GetEnd().x), int(s.GetEnd().y))
+        layer, width, net = s.GetLayer(), s.GetWidth(), s.GetNetCode()
+        pts = sorted(set(pts))
+        s.SetEnd(pcbnew.VECTOR2I(pts[0][1], pts[0][2]))
+        chain = [pcbnew.VECTOR2I(px, py) for _u, px, py in pts] + [far]
+        for p, q in zip(chain, chain[1:]):
+            nt = pcbnew.PCB_TRACK(board)
+            nt.SetStart(p); nt.SetEnd(q); nt.SetLayer(layer); nt.SetWidth(width); nt.SetNetCode(net)
+            board.Add(nt)
+        n += len(pts)
+    return n
+
+
+def fix_acute_tees(board, tracks, d_mm=1.0):
+    """Т-узел, где ответвление сходится со сквозной линией под острым углом
+    (сигнальная rev 4, 2026-11-27: ENC1_A, 45° у (86,0; 62,8) - находит
+    copper_angles.py, chamfer() не видит: он берёт только узлы из двух
+    отрезков). Ответвление подводится к линии под прямым углом: точка J на
+    сквозной линии в d мм от узла в сторону острого угла, из неё - перпендикуляр
+    до ответвления (точка Q), дальше ответвление как было. Сквозной отрезок
+    делится в J. Только узлы ровно из трёх отрезков одной цепи на одном слое,
+    без площадки и перехода; углы в J - 90°, в Q - тупой. Зазоры проверяет DRC.
+    Возвращает число исправленных узлов."""
+    import math
+    ends = {}
+    for tr in tracks:
+        if tr.GetLength() < pcbnew.FromMM(0.05):
+            continue
+        for which in ("s", "e"):
+            q = tr.GetStart() if which == "s" else tr.GetEnd()
+            key = (round(q.x / 1000) * 1000, round(q.y / 1000) * 1000, tr.GetLayer(), tr.GetNetCode())
+            ends.setdefault(key, []).append((tr, which))
+    blocked = set()
+    for v in board.GetTracks():
+        if v.GetClass() == "PCB_VIA":
+            blocked.add((round(v.GetPosition().x / 1000) * 1000, round(v.GetPosition().y / 1000) * 1000))
+    for f in board.GetFootprints():
+        for pd in f.Pads():
+            blocked.add((round(pd.GetPosition().x / 1000) * 1000, round(pd.GetPosition().y / 1000) * 1000))
+    jobs = []
+    for (x, y, layer, net), lst in ends.items():
+        if len(lst) != 3 or (x, y) in blocked:
+            continue
+        vec = []
+        for tr, w in lst:
+            q = tr.GetEnd() if w == "s" else tr.GetStart()
+            dx, dy = q.x - x, q.y - y
+            ln = math.hypot(dx, dy)
+            vec.append((dx / ln, dy / ln, ln, tr, w))
+        pair = next(((i, j) for i in range(3) for j in range(i + 1, 3)
+                     if vec[i][0] * vec[j][0] + vec[i][1] * vec[j][1] < -0.999), None)
+        if not pair:
+            continue
+        k = 3 - pair[0] - pair[1]
+        bx, by, bl, btr, bw = vec[k]
+        i = max(pair, key=lambda m: vec[m][0] * bx + vec[m][1] * by)
+        lx, ly, ll, ltr, lw = vec[i]
+        cos = lx * bx + ly * by
+        if cos < math.cos(math.radians(89)):
+            continue                       # угол не острый
+        nx, ny = -ly, lx
+        if nx * bx + ny * by < 0:
+            nx, ny = -nx, -ny
+        sin = nx * bx + ny * by
+        # Отступ d - не больше 0,7 длины сквозной половины со стороны угла
+        # (сигнальная rev 6, 2026-12-14: +3V3_ESP у (70,8; 84,1) - половина
+        # 0,9 мм, при d = 1 мм узел пропускался), но не меньше 0,15 мм.
+        # Половина короче 0,7 мм - J ставится в её дальний конец (излом линии):
+        # уступ в доли миллиметра оставлял клин по контуру меди (+3V3_ESP у
+        # R16-2, 75,9° при d = 0,19 мм).
+        d = min(pcbnew.FromMM(d_mm), 0.7 * ll)
+        if d < pcbnew.FromMM(0.5):
+            d = ll
+        tq = d / cos                       # Q = узел + b * tq
+        if tq > 0.8 * bl or sin < 1e-6:
+            continue
+        J = pcbnew.VECTOR2I(int(x + lx * d), int(y + ly * d))
+        Q = pcbnew.VECTOR2I(int(x + bx * tq), int(y + by * tq))
+        jobs.append((ltr, lw, btr, bw, J, Q, layer, net, btr.GetWidth()))
+    done = set()
+    n = 0
+    for ltr, lw, btr, bw, J, Q, layer, net, width in jobs:
+        if id(ltr) in done or id(btr) in done:
+            continue
+        done.update((id(ltr), id(btr)))
+        _f = ltr.GetEnd() if lw == "s" else ltr.GetStart()
+        far = pcbnew.VECTOR2I(int(_f.x), int(_f.y))      # копия: GetEnd() - ссылка, после SetEnd(J) стала бы J
+        if math.hypot(far.x - J.x, far.y - J.y) > 1000:    # J внутри отрезка - делим
+            (ltr.SetEnd if lw == "s" else ltr.SetStart)(J)     # узел - J остаётся
+            rest = pcbnew.PCB_TRACK(board)
+            rest.SetStart(J); rest.SetEnd(far); rest.SetLayer(layer); rest.SetWidth(ltr.GetWidth()); rest.SetNetCode(net)
+            board.Add(rest)
+        # иначе J - дальний конец половины: отрезок узел-J остаётся как есть
+        # ответвление: из узла убирается, начинается в Q; J-Q - новый отрезок
+        (btr.SetStart if bw == "s" else btr.SetEnd)(Q)
+        jq = pcbnew.PCB_TRACK(board)
+        jq.SetStart(J); jq.SetEnd(Q); jq.SetLayer(layer); jq.SetWidth(width); jq.SetNetCode(net)
+        board.Add(jq)
+        n += 1
+    return n
+
+
 if __name__ == "__main__":
     if "--import" in sys.argv:
         import_ses()
+    elif "--tees" in sys.argv:
+        # Т-узлы без стыка сначала разбить (отдельная загрузка: объекты после Add «пустеют»)
+        _b = pcbnew.LoadBoard(str(PCB))
+        _s = split_t_junctions(_b, [t for t in _b.GetTracks() if t.GetClass() == "PCB_TRACK"])
+        if _s:
+            _b.Save(str(PCB))
+        print(f"Т-узлов без стыка разбито: {_s}")
+        _b = pcbnew.LoadBoard(str(PCB))
+        _n = fix_acute_tees(_b, [t for t in _b.GetTracks() if t.GetClass() == "PCB_TRACK"])
+        _b.Save(str(PCB))
+        print(f"острых Т-узлов исправлено: {_n}")
     elif "--chamfer" in sys.argv:
         _b = pcbnew.LoadBoard(str(PCB))
         _n = chamfer(_b, [t for t in _b.GetTracks() if t.GetClass() == "PCB_TRACK"])

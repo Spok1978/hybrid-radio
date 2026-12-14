@@ -1,5 +1,8 @@
 {
   "ignored_checks": 5,
   "ignored_checks_reason": "missing_courtyard, track_not_centered_on_via, tuning_profile_track_geometries, footprint_filters_mismatch, footprint_type_mismatch - severity ignore в шаблоне Hybryd Radio.kicad_pro, из которого make_boards.py делает signal.kicad_pro; этой платой не добавлялись (2026-11-14)",
-  "allowed": []
+  "allowed": [
+    {"type": "starved_thermal", "contains": "PTH pad 2 [/GND] of J10",
+     "reason": "rev 6: J10-2 (GND разъёма энкодера, ток < 1 мА) - 1 спица на B.Cu, на F.Cu подключение полное (металлизированное отверстие); принято оператором 2026-12-14. Исключения rev 5 (Q2-1, J3-26) в rev 6 не срабатывают - сняты"}
+  ]
 }

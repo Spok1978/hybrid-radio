@@ -35,6 +35,10 @@ from boards import BOARDS, board_of, layers_of  # noqa: E402
 BOARD = sys.argv[1] if len(sys.argv) > 1 else "signal"     # power / signal / amp
 KICAD = Path(__file__).resolve().parents[1] / "kicad"
 PCB = KICAD / BOARD / f"{BOARD}.kicad_pcb"
+# --pcb <путь>: расставить в другом файле (проверка на копии, не трогая плату
+# в репозитории; решение оператора 2026-12-04)
+if "--pcb" in sys.argv:
+    PCB = Path(sys.argv[sys.argv.index("--pcb") + 1]).resolve()
 SCH = KICAD / BOARD / f"{BOARD}.kicad_sch"
 STD = Path(os.environ["LOCALAPPDATA"]) / "Programs/KiCad/10.0/share/kicad/footprints"
 OWN = KICAD / "hybrid-radio.pretty"
@@ -288,10 +292,11 @@ def main():
     import json
     tmp = Path(tempfile.gettempdir()) / f"refs_{BOARD}.json"
     tmp.write_text(json.dumps(ref_pos), encoding="utf-8")
-    r = subprocess.run([sys.executable, __file__, BOARD, "--refs", str(tmp)], capture_output=True,
-                       text=True, encoding="utf-8", errors="replace")
+    r = subprocess.run([sys.executable, __file__, BOARD, "--refs", str(tmp), "--pcb", str(PCB)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     out = [x for x in (r.stdout or "").splitlines() if "обозначений" in x]
     print(out[-1] if out else f"--refs: ошибка, код {r.returncode}: {(r.stderr or '')[-300:]}")
+    print(f"постоянный порядок и uuid: {stabilize(PCB)}")
     print(f"деталей {len(prepared)}: на плате {len(on_board)}, за краем {len(overflow)}")
     area = sum((w + GAP) * (h + GAP) for *_x, (w, h), _p in prepared)
     print(f"площадь деталей с зазором {GAP} мм: {area:.0f} мм² = "
@@ -395,7 +400,16 @@ def place_refs(by_ref, geom, placed, rects, keep):
         return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
 
     miss, out = [], {}
+    # Заданные места обозначений (ключ ref_at платы в boards.py: обозначение ->
+    # (x, y) центра от угла платы) - где перебор кандидатов ставит текст
+    # неоднозначно, например между двумя соседними резисторами.
+    for ref, (fx, fy) in BOARDS[BOARD].get("ref_at", {}).items():
+        out[ref] = (X0 + fx, Y0 + fy)
+        w = len(ref) * REF_H * 0.95 + 0.2
+        texts.append((X0 + fx - w / 2, Y0 + fy - REF_H * 0.7, X0 + fx + w / 2, Y0 + fy + REF_H * 0.7))
     for ref in sorted(placed):
+        if ref in out:
+            continue
         rot = placed[ref][2]
         w, h = len(ref) * REF_H * 0.95 + 0.2, REF_H * 1.4
         if int(rot) % 180:                 # текст поворачивается вместе с деталью
@@ -426,6 +440,83 @@ def place_refs(by_ref, geom, placed, rects, keep):
             miss.append(ref)
     print("обозначениям нет места:", " ".join(miss) or "нет")
     return out
+
+
+UUID_NS = __import__("uuid").UUID("6f1d2c1e-8b4a-5d3e-9c7f-0a1b2c3d4e5f")    # своё пространство uuid5
+
+
+def _block_end(text, a):
+    """Индекс за закрывающей скобкой S-выражения с text[a] (строки в кавычках учитываются)."""
+    depth, i, in_str = 0, a, False
+    while True:
+        c = text[i]
+        if in_str:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+
+
+def stabilize(pcb):
+    """Постоянный порядок и uuid в файле платы (решение оператора 2026-12-04).
+
+    pcbnew пишет детали и надписи по возрастанию uuid, а новые посадочные места
+    получают случайные uuid - порядок деталей в файле менялся от запуска к
+    запуску, а трассировщик KiCadRoutingTools от него зависит (сигнальная rev 5,
+    фаза 8в: на одной расстановке 58/58, на другой 57/58). Здесь, текстом:
+    подряд идущие верхнеуровневые элементы одного вида сортируются (детали - по
+    обозначению, прочее - по тексту без uuid), затем все uuid файла заменяются на
+    uuid5 от имени платы и порядкового номера. Следующее сохранение через pcbnew
+    (add_gnd_zone.py) снова сортирует по uuid - тоже воспроизводимо."""
+    import re
+    import uuid
+    text = pcb.read_text(encoding="utf-8")
+    starts = [m.start() + 1 for m in re.finditer(r"(?m)^\t\(", text)]
+    blocks, pos, head = [], 0, None
+    for a in starts:
+        if a < pos:
+            continue                      # внутри предыдущего блока
+        if head is None:
+            head = text[:a - 1]
+        e = _block_end(text, a)
+        blocks.append(text[a:e])
+        pos = e
+    tail = text[pos:]
+    strip = re.compile(r'\(uuid "[^"]*"\)')
+
+    def kind(b):
+        return re.match(r"\((\w+)", b).group(1)
+
+    def key(b):
+        if kind(b) == "footprint":
+            ref = re.search(r'\(property "Reference" "([^"]*)"', b).group(1)
+            m = re.match(r"([A-Za-z]+)(\d*)", ref)
+            return (m.group(1), int(m.group(2) or 0), ref)
+        return ("", 0, strip.sub("", b))
+    out, i = [], 0
+    while i < len(blocks):
+        j = i
+        while j < len(blocks) and kind(blocks[j]) == kind(blocks[i]):
+            j += 1
+        out += sorted(blocks[i:j], key=key)
+        i = j
+    body = head + "".join("\t" + b + "\n" for b in out) + tail.lstrip("\n")
+    n = [0]
+
+    def new(_m):
+        n[0] += 1
+        return f'(uuid "{uuid.uuid5(UUID_NS, f"{BOARD}/{n[0]}")}")'
+    pcb.write_bytes(strip.sub(new, body).encode("utf-8"))
+    return f"элементов {len(blocks)}, uuid {n[0]}"
 
 
 def apply_refs(path_json):

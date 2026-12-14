@@ -1,4 +1,5 @@
-"""Автотрассировка односторонней платы KiCadRoutingTools (только B.Cu).
+"""Автотрассировка платы KiCadRoutingTools: односторонней (только B.Cu) или
+двусторонней металлизированной (F.Cu + B.Cu, переходы).
 
 Запускать питоном KiCad, из корня репозитория:
     "%LOCALAPPDATA%/Programs/KiCad/10.0/bin/python.exe" hardware/skidl/route_krt.py presets
@@ -29,13 +30,60 @@ Freerouting на плате current-loop проекта mlm-trainer 2026-11-19.
 Свои запретные для дорожек области - ключ "route_keepouts" платы в boards.py.
 Земля GND трассировщику не отдаётся - её соединяет заливка (add_gnd_zone.py,
 база промптов §6.3). Углы 90° и острее срезает route_board.py --chamfer.
+
+Настройки платы в boards.py (2026-11-27, сигнальная rev 4):
+- "krt_layers" - слои трассировки (по умолчанию ["B.Cu"]); двусторонняя
+  трассировка - только на плате с "plated": True: на самодельной без
+  металлизации вывод под корпусом сверху не пропаять (route_board.py,
+  bottom_only_pads), а KiCadRoutingTools этого ограничения не знает;
+- "krt_via_cost" - цена перехода, ключ --via-cost у route.py (единицы -
+  шаги сетки 0,1 мм; по умолчанию у route.py 75 = 7,5 мм пути);
+- "krt_via" - (диаметр, сверло) перехода, мм; без ключа route.py берёт
+  переход класса Default из .kicad_pro (2,0/0,8, make_boards.py);
+- "krt_args" - прочие ключи route.py списком, как есть;
+- "krt_fans" - веер меди заданной цепи до трассировки: (цепь, слой,
+  [(x, y), ...][, ширина]) - ломаная в мм от левого верхнего угла платы,
+  ширина по умолчанию TRACK (сигнальная rev 5: +5V к U4 - 1,5 мм, класс
+  POWER_5V; решение оператора 2026-12-03).
+  Ведёт выводы GND, зажатые в плотных рядах, к месту, где их берёт заливка
+  (сигнальная rev 4: выводы GND вилки J3 и разъёмов XH). Роутер с
+  --keep-input-copper её не трогает и обходит; в плату переносится вместе с
+  дорожками;
+- ширина силовых классов (make_boards.CLASSES/PATTERNS, кроме GND) передаётся
+  route.py ключами --power-nets/--power-nets-widths: класс из .kicad_pro
+  route.py берёт как ширину цепи, только если --track-width не задан
+  (py_router/route.py:3051-3057, «track_width_from_class»), а route_krt.py его
+  задаёт - сигнальная rev 4 (2026-11-27) получила +5V 0,6 мм вместо 1,5;
+- "krt_first" - цепи, которые route.py ведёт первыми (с --ordering original);
+- "krt_stubs" - короткие прямые выходы из площадок, которые кладутся в копию
+  до трассировки: (обозначение, площадка, dx, dy[, слой[, ширина]]) в мм от
+  центра площадки, слой по умолчанию F.Cu, ширина - TRACK (сигнальная rev 5:
+  у SOT-23-6 U6 - 0,4 мм, решение оператора 2026-12-03). Роутер ведёт цепь от конца выхода, а с
+  --keep-input-copper его не трогает. Нужны у тесных SMD-рядов: на тюнере
+  RRD-102 (площадки 2,0 x 1,2 мм с шагом 2,0) route.py уходил от вывода
+  наискосок и задевал соседнюю площадку на 0,1 мм ближе зазора 0,4 - с
+  --escalation off такая цепь не разводится (прогон 2026-11-27: ANT, RDA_ROUT).
+Ширину дорожек классов (POWER_5V 1,5 мм и пр.) route.py читает из .kicad_pro
+сам («Auto-read netclass track widths» в журнале).
+Заливку и сшивку GND делает add_gnd_zone.py. route_planes.py KiCadRoutingTools
+(py_router/route_planes.py:1-15) ставит только полигон («bare pour») и, по
+ключам, переходы сшивки; выводы, до которых заливка не дошла, по его же
+описанию подключает route.py с цепью полигона в задании («in-run plane
+finalize»). Проверено на сигнальной rev 4 (2026-11-27): route_planes.py +
+route.py с /GND вторым проходом по разведённой плате - 5 минут, 476 отрезков и
+38 переходов меди GND, итог «/GND failed»; вместе с сигналами - 41 переход
+GND и висящие переходы. Поэтому route_planes.py конвейер не использует:
+доступ заливки к зажатым выводам GND обеспечивают запреты route_keepouts.
 """
 
+import fnmatch
+import os
 import re
 import shutil
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 import pcbnew
@@ -50,10 +98,16 @@ KRT_PY = KRT / ".venv" / "Scripts" / "python.exe"
 ROUTER = KRT / "app" / "plugins" / "py_router"
 
 sys.path.insert(0, str(HERE))
-from boards import BOARDS, layers_of  # noqa: E402
+from boards import BOARDS, layers_of, plated  # noqa: E402
 from route_board import strip_copper  # noqa: E402
+from make_boards import PATTERNS, rules_of  # noqa: E402
 
 TRACK, CLEAR, EDGE = 0.6, 0.4, 1.0      # правила кода (make_boards.py, база §6.1)
+# Свои числа платы - ключ "rules" в boards.py (сигнальная rev 6: 0,3 / 0,2 / 1,0,
+# решение оператора 2026-12-14 п. 4); без ключа - числа выше (power, presets).
+_R = BOARDS[BOARD].get("rules", {})
+TRACK, CLEAR, EDGE = _R.get("krt_track", TRACK), _R.get("krt_clear", CLEAR), _R.get("krt_edge", EDGE)
+CLASSES = rules_of(BOARD)["classes"]    # ширины классов этой платы
 TEXT_KEEPOUT_MM = 0.4                   # запас зоны вокруг медного текста = зазор
 GROUND = {"/GND"}
 X0, Y0 = 50.0, 50.0                     # левый верхний угол контура (make_board.py)
@@ -118,40 +172,76 @@ def jumper_pads_unnetted(text):
     return "".join(parts), cut
 
 
+# Медь, положенная в копию до трассировки (krt_stubs, krt_fans), route.py по
+# умолчанию может снять как «малую чужую цепь» и развести заново - и развёл
+# цепь GND, которой нет в задании, 397 отрезками (прогон 2026-11-27, сигнальная
+# rev 4). Выключатель - KICAD_RIP_PREEXISTING=0 (py_router/route.py:4397-4406).
+KRT_ENV = {**os.environ, "KICAD_RIP_PREEXISTING": "0"}
+
+
 def krt(script, *args):
     r = subprocess.run([str(KRT_PY), "-X", "utf8", str(ROUTER / script), *map(str, args)],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", env=KRT_ENV)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    if layers_of(BOARD) != 1:
-        sys.exit("route_krt.py - только для односторонней платы (B.Cu)")
+    cfg = BOARDS[BOARD]
+    layers = cfg.get("krt_layers", ["B.Cu"])
+    if layers_of(BOARD) == 1 and layers != ["B.Cu"]:
+        sys.exit("односторонняя плата: krt_layers - только B.Cu")
+    if len(layers) > 1 and not plated(BOARD):
+        sys.exit("трассировка на двух слоях - только для металлизированной платы (boards.py, plated)")
     print(f"снято прежней меди (дорожки, заливки): {strip_copper(PCB)}")
     board = pcbnew.LoadBoard(str(PCB))
     rects = []
     for d in board.GetDrawings():
-        if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.B_Cu:
+        if d.GetClass() == "PCB_TEXT" and d.GetLayer() in (pcbnew.B_Cu, pcbnew.F_Cu):
             t = d.GetEffectiveTextShape().BBox()
             m = TEXT_KEEPOUT_MM
             rects.append((pcbnew.ToMM(t.GetLeft()) - m, pcbnew.ToMM(t.GetTop()) - m,
-                          pcbnew.ToMM(t.GetRight()) + m, pcbnew.ToMM(t.GetBottom()) + m))
+                          pcbnew.ToMM(t.GetRight()) + m, pcbnew.ToMM(t.GetBottom()) + m,
+                          d.GetLayerName()))
     nets = sorted({p.GetNetname() for f in board.GetFootprints() for p in f.Pads()
                    if p.GetNetname() and not p.GetNetname().startswith("unconnected")} - GROUND)
+    # Свой порядок цепей (boards.py, "krt_first"; работает с --ordering original):
+    # эти цепи - первыми, в заданном порядке, остальные - по алфавиту
+    first = [n for n in cfg.get("krt_first", []) if n in nets]
+    nets = first + [n for n in nets if n not in first]
+    stubs = []
+    for ref, num, dx, dy, *lay in cfg.get("krt_stubs", []):
+        width = lay[1] if len(lay) > 1 else TRACK
+        pad = next(p for f in board.GetFootprints() if f.GetReference() == ref
+                   for p in f.Pads() if p.GetNumber() == num)
+        x, y = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
+        stubs.append(f'\t(segment\n\t\t(start {x:.4f} {y:.4f})\n\t\t(end {x + dx:.4f} {y + dy:.4f})\n'
+                     f'\t\t(width {width})\n\t\t(layer "{lay[0] if lay else "F.Cu"}")\n'
+                     f'\t\t(net "{pad.GetNetname()}")\n\t\t(uuid "{uuid.uuid4()}")\n\t)\n')
 
     if WORK.exists():
         shutil.rmtree(WORK)
     WORK.mkdir()
     cur = WORK / "a0.kicad_pcb"
     text, cut = jumper_pads_unnetted(PCB.read_text(encoding="utf-8").replace("\r\n", "\n"))
+    for net, lay, pts, *fw in cfg.get("krt_fans", []):
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            stubs.append(f'\t(segment\n\t\t(start {X0 + xa:.4f} {Y0 + ya:.4f})\n\t\t(end {X0 + xb:.4f} {Y0 + yb:.4f})\n'
+                         f'\t\t(width {fw[0] if fw else TRACK})\n\t\t(layer "{lay}")\n'
+                         f'\t\t(net "{net}")\n\t\t(uuid "{uuid.uuid4()}")\n\t)\n')
+    if stubs:
+        text = text.rstrip()[:-1].rstrip() + "\n" + "".join(stubs) + ")\n"
+        print(f"выходов из площадок и отрезков веера (krt_stubs, krt_fans): {len(stubs)}")
     cur.write_bytes(text.encode("utf-8"))
     shutil.copy(PCB.with_suffix(".kicad_pro"), cur.with_suffix(".kicad_pro"))
     print(f"площадок-дублей (перемычка внутри детали) без цепи в копии для роутера: {cut}")
-    extra = [(X0 + a, Y0 + b, X0 + c, Y0 + d) for a, b, c, d in BOARDS[BOARD].get("route_keepouts", [])]
-    for i, (x0, y0, x1, y1) in enumerate(rects + extra, 1):
+    # Свои запреты (boards.py, "route_keepouts"): (x0, y0, x1, y1[, слои]) от
+    # левого верхнего угла платы; без слоёв - все слои трассировки.
+    extra = [(X0 + k[0], Y0 + k[1], X0 + k[2], Y0 + k[3], *(k[4:] or [" ".join(layers)]))
+             for k in cfg.get("route_keepouts", [])]
+    for i, (x0, y0, x1, y1, lay) in enumerate(rects + extra, 1):
         nxt = WORK / f"a{i}.kicad_pcb"
-        code, out = krt("add_rule_area.py", cur, nxt, "--name", f"KO_{i}", "--layers", "B.Cu",
+        code, out = krt("add_rule_area.py", cur, nxt, "--name", f"KO_{i}", "--layers", *lay.split(),
                         "--rect", f"{x0:.3f}", f"{y0:.3f}", f"{x1:.3f}", f"{y1:.3f}")
         if code:
             sys.exit(f"add_rule_area.py: код {code}\n{out[-600:]}")
@@ -160,15 +250,38 @@ def main():
 
     routed = WORK / "routed.kicad_pcb"
     t0 = time.time()
-    code, out = krt("route.py", cur, routed, "--nets", *nets, "--layers", "B.Cu",
+    opts = []
+    if "krt_via_cost" in cfg:
+        opts += ["--via-cost", cfg["krt_via_cost"]]
+    if "krt_via" in cfg:
+        opts += ["--via-size", cfg["krt_via"][0], "--via-drill", cfg["krt_via"][1]]
+    pw = {}
+    for cls, pat in PATTERNS:
+        if cls != "GND" and CLASSES[cls] > TRACK and any(fnmatch.fnmatchcase(n, pat) for n in nets):
+            pw[pat] = CLASSES[cls]
+    if pw:
+        opts += ["--power-nets", *pw, "--power-nets-widths", *pw.values()]
+    opts += cfg.get("krt_args", [])
+    if stubs:
+        opts.append("--keep-input-copper")
+    print(f"слои {' '.join(layers)}; ключи route.py: {' '.join(map(str, opts)) or 'по умолчанию'}")
+    # GND роутер не разводит и не трогает (решение оператора 2026-12-03, сигнальная
+    # rev 5): «!/GND» в --nets кладёт цепь в hands-off - её веер не снимается и не
+    # перекладывается проходом дочистки (py_router/route.py:8782-8790, #1757;
+    # net_queries.split_net_patterns). Попытки 1-3 rev 5: route.py положил до
+    # 788,9 мм дорожек и 5 переходов GND. Землю соединяет заливка (add_gnd_zone.py).
+    code, out = krt("route.py", cur, routed, "--nets", *nets, *[f"!{g}" for g in sorted(GROUND)],
+                    "--layers", *layers,
                     "--track-width", TRACK, "--clearance", CLEAR, "--board-edge-clearance", EDGE,
-                    "--no-fix-drc-settings")
+                    "--no-fix-drc-settings", *opts)
     (WORK / "krt.log").write_text(out, encoding="utf-8")
     took = time.time() - t0
-    m = re.search(r"Single-ended:\s+(\d+)/(\d+) routed", out)
+    # Итог - последняя сводка журнала: route.py может печатать её не раз
+    # (проходы дочистки), последняя - окончательная
+    m = ([None] + list(re.finditer(r"Single-ended:\s+(\d+)/(\d+) routed", out)))[-1]
     if code or not m or not routed.exists():
         sys.exit(f"route.py: код {code}, журнал {WORK / 'krt.log'}")
-    vias = re.search(r"Total vias:\s+(\d+)", out)
+    vias = re.search(r'JSON_SUMMARY_MIN: .*?"vias": (\d+)', out) or re.search(r"Total vias:\s+(\d+)", out)
     print(f"KiCadRoutingTools: цепей {m.group(1)}/{m.group(2)}, переходов {vias.group(1) if vias else '?'}, "
           f"{took:.1f} с; журнал {WORK / 'krt.log'}")
     if m.group(1) != m.group(2):
@@ -192,6 +305,14 @@ def main():
         print(f"срезано углов: {k.group(1)}")
         if k.group(1) == "0":
             break
+    # Острые Т-узлы (ответвление к сквозной линии под 45°) - отдельно,
+    # route_board.py --tees (copper_angles.py, 2026-11-27: ENC1_A)
+    r = subprocess.run([sys.executable, str(HERE / "route_board.py"), BOARD, "--tees"],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    k = re.search(r"острых Т-узлов исправлено: (\d+)", r.stdout or "")
+    if not k:
+        sys.exit(f"--tees: ошибка {r.returncode}: {(r.stderr or '')[-300:]}")
+    print(f"острых Т-узлов исправлено: {k.group(1)}")
     raw = PCB.read_bytes()
     if b"\r\n" in raw:
         PCB.write_bytes(raw.replace(b"\r\n", b"\n"))
