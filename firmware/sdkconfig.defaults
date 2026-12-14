@@ -237,8 +237,14 @@ CONFIG_LV_TINY_TTF_CACHE_GLYPH_CNT=64
 # Урезано с запасом вчетверо. Если поток начнёт заикаться на слабой
 # сети - поднимать в первую очередь TCP_WND_DEFAULT.
 CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
-CONFIG_LWIP_TCP_WND_DEFAULT=16384
-CONFIG_LWIP_TCP_RECVMBOX_SIZE=16
+# [изменено 2026-10-20] Окно приёма снова 32 КБ, ящик 32. Урезали ради
+# внутренней памяти; теперь её запас есть (TLS, SDIO, JSON в PSRAM,
+# docs/34), а данные пакетов lwIP берёт обычным malloc (lwipopts.h,
+# mem_clib_malloc), то есть по порогу 256 - в PSRAM. С окном 16 КБ
+# поток временами не успевал: провалы звука по 1,5-2,5 с. Ящик
+# поднят вместе: 16 сегментов по ~1,4 КБ - всего ~23 КБ, меньше окна.
+CONFIG_LWIP_TCP_WND_DEFAULT=32768
+CONFIG_LWIP_TCP_RECVMBOX_SIZE=32
 CONFIG_LWIP_UDP_RECVMBOX_SIZE=16
 CONFIG_LWIP_TCPIP_RECVMBOX_SIZE=32
 CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=8

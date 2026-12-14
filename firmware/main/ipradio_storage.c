@@ -26,7 +26,7 @@
 
 #include "esp_attr.h"
 #include "esp_log.h"
-#include "sd_pwr_ctrl_by_on_chip_ldo.h"
+#include "esp_ldo_regulator.h"
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
 #include "driver/sdmmc_host.h"
@@ -57,7 +57,7 @@ static bool            s_ready;
 /* Хранилище целиком - 2548 байт. Оно живёт под мьютексом и трогается
  * только из задач, так что внутренняя память ему ни к чему. */
 EXT_RAM_BSS_ATTR static ipradio_store_t s_store;
-static sd_pwr_ctrl_handle_t s_pwr;
+static esp_ldo_channel_handle_t s_vo4;   /* ipradio_io5_power_init() */
 static uint32_t        s_generation;   /* растёт при каждой записи */
 
 /* Замок на всё содержимое модуля.
@@ -194,31 +194,60 @@ done:
  *  Интерфейс
  * ------------------------------------------------------------------ */
 
+/* ПИТАНИЕ ВЫВОДОВ VDD_IO_5 - канал 4 внутреннего стабилизатора (LDO VO4).
+ *
+ * Этой группой питаются GPIO39...48 (даташит ESP32-P4 v0.7, с. 16,
+ * выводы 80-90): слот карты (GPIO39...44, см. выше) И выход I²S к ЦАП
+ * на плате-носителе (GPIO46...48, board_pins.h). На плате Waveshare
+ * VDDPST_5 подключён к ESP_LDO_VO4 (схема вендора, лист 1). Пока
+ * стабилизатор выключен, карта обесточена (2026-09-05: карта вставлена,
+ * в журнале «send_op_cond returned 0x107»), а I²S не выходит наружу.
+ *
+ * Раньше канал включал драйвер карты (sd_pwr_ctrl_new_on_chip_ldo) - то
+ * есть звук ЦАП зависел от порядка запуска и от того, как пройдёт
+ * монтирование. Решение оператора 2026-12-14 (сигнальная rev 6, R6-01):
+ * держать VO4 = 3,3 В всегда. Поэтому один владелец - эта функция, канал
+ * НЕ регулируемый, 3300 мВ; драйверу карты обработчик питания не даём
+ * (host.pwr_ctrl_handle = NULL): без него sdmmc_card_init() напряжение не
+ * трогает (esp-idf v5.5.3 components/sdmmc/sdmmc_init.c:56), а на 1,8 В
+ * (UHS-I) слот не переходит - флага SDMMC_SLOT_FLAG_UHS1 у нас нет.
+ * Нерегулируемый канал можно брать несколько раз только с тем же
+ * напряжением; регулируемый - только один владелец
+ * (esp_hw_support/ldo/esp_ldo_regulator.c, esp_ldo_acquire_channel):
+ * поэтому bsp_sdcard_mount() из BSP Waveshare (там канал 4 регулируемый)
+ * вместе с этой функцией не вызывать - он вернёт ошибку. */
+esp_err_t ipradio_io5_power_init(void)
+{
+    if (s_vo4) {
+        return ESP_OK;
+    }
+    esp_ldo_channel_config_t cfg = {
+        .chan_id    = 4,
+        .voltage_mv = 3300,
+    };
+    esp_err_t err = esp_ldo_acquire_channel(&cfg, &s_vo4);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "VO4 (VDD_IO_5: карта и I2S) не включился: %s",
+                 esp_err_to_name(err));
+        s_vo4 = NULL;
+        return err;
+    }
+    ESP_LOGI(TAG, "VO4 = 3300 мВ: питание VDD_IO_5 (карта, I2S) включено");
+    return ESP_OK;
+}
+
 static esp_err_t mount_card(void)
 {
     sdmmc_host_t host = SDMMC_HOST_DEFAULT();
     host.slot         = SDMMC_HOST_SLOT_0;
     host.max_freq_khz = SDMMC_FREQ_HIGHSPEED;
 
-    /* ПИТАНИЕ СЛОТА. Без этого карта не отвечает вовсе.
-     *
-     * У ESP32-P4 линия питания карты запитана не напрямую, а через
-     * внутренний стабилизатор кристалла, и его надо включить руками.
-     * Пока он выключен, карта просто обесточена: контроллер шлёт ей
-     * команду инициализации и получает тайм-аут. Ровно это и было
-     * на плате 2026-09-05 - карта вставлена, а в журнале
-     * «send_op_cond returned 0x107».
-     *
-     * Канал 4 - тот, к которому слот подведён на этой плате; взято
-     * из BSP вендора, где то же самое делается перед монтированием. */
-    sd_pwr_ctrl_ldo_config_t ldo = { .ldo_chan_id = 4 };
-    esp_err_t perr = sd_pwr_ctrl_new_on_chip_ldo(&ldo, &s_pwr);
+    /* ПИТАНИЕ СЛОТА - ipradio_io5_power_init() выше; без него карта не
+     * отвечает вовсе. Если его ещё не вызвали - включить здесь. */
+    esp_err_t perr = ipradio_io5_power_init();
     if (perr != ESP_OK) {
-        ESP_LOGE(TAG, "питание карты не включилось: %s",
-                 esp_err_to_name(perr));
         return perr;
     }
-    host.pwr_ctrl_handle = s_pwr;
 
     sdmmc_slot_config_t slot = SDMMC_SLOT_CONFIG_DEFAULT();
     slot.width = 4;
@@ -324,6 +353,21 @@ void ipradio_storage_get(ipradio_store_t *out)
 bool ipradio_storage_ready(void)
 {
     return s_ready;
+}
+
+void ipradio_storage_shutdown(void)
+{
+    if (!s_ready || !s_lock) {
+        return;
+    }
+    /* Замок держит любая запись: взяв его, мы знаем, что запись
+     * закончилась, и новая не начнётся - s_ready сбрасываем под ним. */
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s_ready = false;
+    esp_err_t err = esp_vfs_fat_sdcard_unmount(MOUNT_POINT, s_card);
+    s_card = NULL;
+    xSemaphoreGive(s_lock);
+    ESP_LOGI(TAG, "карта отмонтирована: %s", esp_err_to_name(err));
 }
 
 /* Записать текущее содержимое s_store на карту. ЗАМОК ДОЛЖЕН БЫТЬ

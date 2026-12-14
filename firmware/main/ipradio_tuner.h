@@ -43,6 +43,10 @@ esp_err_t ipradio_tuner_init(i2c_master_bus_handle_t bus);
 /** Есть ли чип на шине. */
 bool ipradio_tuner_present(void);
 
+/** Перед сном: mute + Hi-Z + ENABLE = 0 (power-down). Добавлено
+ *  2026-11-28. Обратно - только ipradio_tuner_init после пробуждения. */
+esp_err_t ipradio_tuner_power_down(void);
+
 /** Переключить диапазон. Частота подтягивается в его границы. */
 esp_err_t ipradio_tuner_set_band(ipradio_band_t band);
 

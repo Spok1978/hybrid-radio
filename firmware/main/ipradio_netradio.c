@@ -63,6 +63,8 @@ static audio_event_iface_handle_t s_events;
 
 static bool  s_active;
 
+static void pipe_quiesce_locked(void);   /* ниже, перед play_now */
+
 static void worker_task(void *arg);
 static void teardown_locked(void);
 
@@ -275,8 +277,8 @@ static void events_task(void *arg)
                 /* Под тем же замком, что и работник: иначе повтор
                  * и новое нажатие встречаются на конвейере. */
                 xSemaphoreTake(s_pipe_lock, portMAX_DELAY);
-                audio_pipeline_stop(s_pipeline);
-                audio_pipeline_wait_for_stop(s_pipeline);
+                pipe_quiesce_locked();
+                ipradio_watchdog_feed(wdt);
                 audio_pipeline_reset_ringbuffer(s_pipeline);
                 audio_pipeline_reset_elements(s_pipeline);
                 audio_element_set_uri(s_http, s_url);
@@ -339,7 +341,14 @@ esp_err_t ipradio_netradio_init(void)
      * записывались бы в ячейку и молча уходили в «не отвечает».
      * Цена - около 70 КБ образа, место есть. */
     http_cfg.crt_bundle_attach = esp_crt_bundle_attach;
-    http_cfg.out_rb_size = 64 * 1024;
+    /* Буфер сжатого потока - 256 КБ, около 16 с при 128 кбит/с (было
+     * 64 КБ, ~4 с). На плате 2026-10-20 звук пропадал на 1,5-2,5 с:
+     * по замеру I2S окна по 72-110 тысяч байт/с вместо 176 400 без
+     * единой ошибки соединения - сеть просто временами отдаёт медленнее,
+     * чем играет звук. Больший запас переживает такие провалы. Лежит
+     * в PSRAM (audio_calloc при SPIRAM_BOOT_INIT, esp-adf audio_mem.c),
+     * свободно там около 25 МБ. */
+    http_cfg.out_rb_size = 256 * 1024;
 
     /* Стек ЗАДАЧИ элемента - в PSRAM.
      *
@@ -457,6 +466,39 @@ esp_err_t ipradio_netradio_init(void)
     return ESP_OK;
 }
 
+/* Привести конвейер в состояние INIT - единственное, из которого
+ * audio_pipeline_run() соглашается стартовать. ЗАМОК ДОЛЖЕН БЫТЬ ВЗЯТ.
+ *
+ * Обычный путь - stop + wait_for_stop: из RUNNING конвейер уходит в INIT.
+ * Но оба вызова работают ТОЛЬКО из RUNNING (esp-adf audio_pipeline.c:
+ * «Without stop, st:%d», «Without wait stop»), а run - только из INIT
+ * («Pipeline already started»).
+ *
+ * На плате 2026-10-20 это и случилось: при повторе элемент http завис
+ * в сетевом вызове («RESUME timeout»), audio_pipeline_run не смог
+ * возобновить конвейер и сам перевёл его в ERROR (st:7). Из ERROR
+ * ни stop, ни run не выводят - звук пропадал до перезагрузки, на любое
+ * нажатие в журнале было «Without stop, st:7 / Pipeline already started».
+ *
+ * Поэтому если остановить штатно не вышло, сносим задачи элементов
+ * и сбрасываем состояние сами: audio_pipeline_change_state - публичная
+ * функция ADF (audio_pipeline.h). Задача, застрявшая в сети, по таймауту
+ * может остаться жить - тогда audio_element_run её просто переиспользует
+ * («Element already created»), второй не будет. */
+#define PIPE_TERM_MS  1000      /* на элемент; четыре элемента - до 4 с */
+
+static void pipe_quiesce_locked(void)
+{
+    if (audio_pipeline_stop(s_pipeline) == ESP_OK) {
+        audio_pipeline_wait_for_stop(s_pipeline);
+        return;
+    }
+    /* Не RUNNING: либо уже стоит (INIT), либо ошибка (ERROR). Для INIT
+     * снос задач безвреден - run создаст их заново, как и всегда. */
+    audio_pipeline_terminate_with_ticks(s_pipeline, pdMS_TO_TICKS(PIPE_TERM_MS));
+    audio_pipeline_change_state(s_pipeline, AEL_STATE_INIT);
+}
+
 /* ------------------------------------------------------------------ *
  *  Управление
  * ------------------------------------------------------------------ */
@@ -500,10 +542,9 @@ static esp_err_t play_now(const char *url, const char *station_name)
      * настоящей остановки, когда поток больше не нужен.
      *
      * Замок уже взят выше. */
-    if (s_active) {
-        audio_pipeline_stop(s_pipeline);
-        audio_pipeline_wait_for_stop(s_pipeline);
-    }
+    /* Не только «если играло»: конвейер мог остаться в ERROR после
+     * неудачного повтора, и тогда без сброса run молча отказывает. */
+    pipe_quiesce_locked();
 
     strncpy(s_url, url, sizeof(s_url) - 1);
     s_url[sizeof(s_url) - 1] = '\0';

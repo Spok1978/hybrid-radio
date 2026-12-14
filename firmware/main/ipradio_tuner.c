@@ -358,6 +358,19 @@ esp_err_t ipradio_tuner_set_mute(bool mute)
     return write_regs();
 }
 
+esp_err_t ipradio_tuner_power_down(void)
+{
+    if (!s_present) {
+        return ESP_ERR_INVALID_STATE;
+    }
+    /* Перед сном (пропадание 12 В): mute, выход в Hi-Z и ENABLE = 0 -
+     * power-down, 15 мкА (даташит RDA5807M, с. 6, IPD). Одной записью.
+     * После возврата питания тюнер сбрасывается сам (с. 4), поэтому
+     * обратной функции нет: его поднимает ipradio_tuner_init заново. */
+    s_r02 &= ~(R02_DMUTE | R02_DHIZ | R02_ENABLE);
+    return write_regs();
+}
+
 esp_err_t ipradio_tuner_set_hiz(bool hiz)
 {
     if (!s_present) {

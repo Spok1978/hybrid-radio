@@ -19,6 +19,7 @@
 #include "ipradio_audio.h"
 #include "ipradio_bridge.h"
 #include "ipradio_netradio.h"
+#include "ipradio_power.h"
 #include "ipradio_state.h"
 #include "ipradio_storage.h"
 #include "ipradio_tuner.h"
@@ -185,19 +186,24 @@ static void apply_stream(const ipradio_snapshot_t *s)
  *  Выключение
  * ------------------------------------------------------------------ */
 
-/* Уход в глубокий сон. Порядок важен и потому расписан по шагам:
- * сначала снимаем звук, потом свет, и только затем засыпаем. Обратный
- * порядок дал бы щелчок в динамике и вспышку подсветки. */
+/* Уход в глубокий сон после пропадания 12 В (решение 2026-11-28;
+ * кнопки питания больше нет). Порядок важен: сначала звук, потом
+ * источники, свет, и только затем сон.
+ *   1. XSMT ЦАП = 0 (датчик уже сделал это сам, здесь - повторно);
+ *   2. интернет-поток остановлен - I²S больше не тактирует ЦАП (F-02);
+ *   3. тюнер в power-down, пока его 3,3 В ещё есть (F-01: дальше
+ *      линии I²C прижмёт к нулю ipradio_power_sleep);
+ *   4. подсветка;
+ *   5. карта, выводы, сон - ipradio_power_sleep. */
 static void power_off_task(void *arg)
 {
     (void) arg;
 
     ESP_LOGI(TAG, "выключение");
 
-    ipradio_netradio_stop();
-    ipradio_tuner_set_mute(true);
-    ipradio_tuner_set_hiz(true);
     ipradio_audio_amp_enable(false);
+    ipradio_netradio_stop();
+    ipradio_tuner_power_down();
 
     bsp_display_backlight_off();
 
@@ -205,14 +211,8 @@ static void power_off_task(void *arg)
      * и без неё в динамике слышен хлопок. */
     vTaskDelay(pdMS_TO_TICKS(120));
 
-    /* Просыпаемся по той же кнопке питания. Она сидит на GPIO3,
-     * а это домен LP — только его выводы умеют будить кристалл
-     * (docs/26-firmware-spec.md, §2.7). Кнопка замыкает на землю,
-     * поэтому пробуждение по низкому уровню. */
-    esp_deep_sleep_enable_gpio_wakeup(1ULL << PIN_POWER_BUTTON,
-                                      ESP_GPIO_WAKEUP_GPIO_LOW);
-
-    esp_deep_sleep_start();   /* не возвращается */
+    ipradio_power_sleep();   /* не возвращается */
+    vTaskDelete(NULL);
 }
 
 /* ------------------------------------------------------------------ *
@@ -307,13 +307,13 @@ esp_err_t ipradio_bridge_init(void)
 {
     s_boot_us = esp_timer_get_time();
 
-    /* Чего человек хотел, когда выключался. Читаем ДО подписки:
-     * дальше состояние начнёт меняться. */
-    {
-        ipradio_settings_t set;
-        ipradio_storage_get_settings(&set);
-        s_wanted_net_at_boot = (set.last_mode == IPRADIO_MODE_NET);
-    }
+    /* ИЗМЕНЕНО 2026-11-28 (решение оператора): при включении ВСЕГДА
+     * эфир FM - базовый режим приёмника, независимо от того, что
+     * играло перед выключением. Раньше здесь читался last_mode, и если
+     * был интернет, ipradio_bridge_boot_check ждал сеть до
+     * NET_WAIT_AT_BOOT_MS и возвращал интернет-станцию. Ветка оставлена
+     * в коде, но не включается: s_wanted_net_at_boot всегда false. */
+    s_wanted_net_at_boot = false;
 
     esp_err_t err = ipradio_subscribe(on_state, NULL);
     if (err != ESP_OK) {

@@ -17,6 +17,7 @@ idf_component_register(
          "ipradio_board_codec.c"
          "ipradio_netradio.c"
          "ipradio_bridge.c"
+         "ipradio_power.c"
          "ipradio_fonts.c"
          "ipradio_ui_theme.c"
          "ipradio_ui_dialog.c"

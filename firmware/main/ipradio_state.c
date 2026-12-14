@@ -565,32 +565,114 @@ static void apply_band_toggle(void)
  *  Выключение
  * ------------------------------------------------------------------ */
 
-static void apply_power(void)
-{
-    /* Сохраняем то, что должно пережить выключение, ПОКА питание есть.
-     * Откладывать это на мост нельзя: он в этот момент уже глушит
-     * железо, и порядок операций становится важен. */
-    ipradio_settings_t set;
-    ipradio_storage_get_settings(&set);
+/* Сохранение настроек ПРИ ИЗМЕНЕНИИ (решение 2026-11-28).
+ *
+ * Раньше настройки писались только при выключении кнопкой. Теперь
+ * выключение - это пропадание 12 В, и плата P4 может сброситься
+ * в момент перехода на аккумулятор раньше, чем запись успеет пройти
+ * (ip-radio-power-loss-analysis.md, power-sim). Поэтому то, что должно
+ * пережить выключение, пишется заранее: через SAVE_DEBOUNCE_S секунд
+ * после последнего изменения. Шаги энкодера не превращаются в серию
+ * записей на карту - пишется только успокоившееся значение. */
+#define SAVE_DEBOUNCE_S  5
 
-    set.volume        = s_state.volume;
-    set.last_mode     = s_state.mode;
-    set.last_band     = s_state.band;
-    set.last_freq_khz = s_state.freq_khz;
-    /* Текущую ячейку сначала кладём в поле своего режима, иначе
-     * она бы не сохранилась - в s_preset_* её записывает только
-     * переключение режима. */
+typedef struct {
+    uint8_t         volume;
+    ipradio_mode_t  mode;
+    ipradio_band_t  band;
+    uint32_t        freq_khz;
+    int8_t          preset_fm;
+    int8_t          preset_net;
+} persist_t;
+
+static persist_t s_saved;          /* что лежит на карте            */
+static persist_t s_pending;        /* что изменилось и ждёт записи  */
+static bool      s_pending_valid;
+static unsigned  s_pending_age;    /* секунд без новых изменений    */
+
+static persist_t persist_now(void)
+{
+    /* Текущую ячейку кладём в поле своего режима: в s_preset_* её
+     * иначе записывает только переключение режима. */
     if (s_state.mode == IPRADIO_MODE_NET) {
         s_preset_net = s_state.active_preset;
     } else {
         s_preset_fm = s_state.active_preset;
     }
-    set.last_preset_fm  = s_preset_fm;
-    set.last_preset_net = s_preset_net;
-    ipradio_storage_save_settings(&set);
+    persist_t p = {
+        .volume     = s_state.volume,
+        .mode       = s_state.mode,
+        .band       = s_state.band,
+        .freq_khz   = s_state.freq_khz,
+        .preset_fm  = s_preset_fm,
+        .preset_net = s_preset_net,
+    };
+    return p;
+}
+
+static bool persist_equal(const persist_t *a, const persist_t *b)
+{
+    return a->volume == b->volume && a->mode == b->mode &&
+           a->band == b->band && a->freq_khz == b->freq_khz &&
+           a->preset_fm == b->preset_fm && a->preset_net == b->preset_net;
+}
+
+static void persist_write(const persist_t *p)
+{
+    ipradio_settings_t set;
+    ipradio_storage_get_settings(&set);
+
+    set.volume          = p->volume;
+    set.last_mode       = p->mode;
+    set.last_band       = p->band;
+    set.last_freq_khz   = p->freq_khz;
+    set.last_preset_fm  = p->preset_fm;
+    set.last_preset_net = p->preset_net;
+
+    if (ipradio_storage_save_settings(&set) == ESP_OK) {
+        s_saved = *p;
+        ESP_LOGI(TAG, "настройки сохранены");
+    } else {
+        ESP_LOGW(TAG, "настройки не сохранены, повторим при следующем тике");
+    }
+}
+
+/* Раз в секунду, по IPRADIO_EV_TICK. */
+static void persist_tick(void)
+{
+    persist_t now = persist_now();
+
+    if (persist_equal(&now, &s_saved)) {
+        s_pending_valid = false;
+        return;
+    }
+    if (!s_pending_valid || !persist_equal(&now, &s_pending)) {
+        s_pending       = now;
+        s_pending_valid = true;
+        s_pending_age   = 0;
+        return;
+    }
+    if (++s_pending_age >= SAVE_DEBOUNCE_S) {
+        persist_write(&now);
+        s_pending_valid = false;
+    }
+}
+
+static void apply_power(void)
+{
+    /* Выключение: при пропадании 12 В (датчик питания) - и только.
+     * Кнопки питания на приборе больше нет (решение 2026-11-28).
+     *
+     * Если что-то изменилось и ещё не записано - пишем сейчас, пока
+     * питание есть. Обычно здесь писать уже нечего: изменения уходят
+     * на карту через SAVE_DEBOUNCE_S секунд сами. */
+    persist_t now = persist_now();
+    if (!persist_equal(&now, &s_saved)) {
+        persist_write(&now);
+    }
 
     s_state.power_off = true;
-    ESP_LOGI(TAG, "запрошено выключение, настройки сохранены");
+    ESP_LOGI(TAG, "запрошено выключение");
 }
 
 static void apply_event(const queued_event_t *e)
@@ -694,7 +776,11 @@ static void apply_event(const queued_event_t *e)
 
     case IPRADIO_EV_TICK:
         /* Часы и ждущий режим — забота интерфейса; автомат только
-         * будит его, чтобы перерисовать время. */
+         * будит его, чтобы перерисовать время. Сам автомат по тику
+         * записывает успокоившиеся настройки на карту. */
+        if (!s_state.power_off) {
+            persist_tick();
+        }
         break;
 
     default:
@@ -818,6 +904,18 @@ esp_err_t ipradio_state_init(void)
     if (s_state.freq_khz == 0) {
         s_state.freq_khz = 102500;
     }
+
+    /* Точка отсчёта для записи при изменении: то, что прочитано
+     * с карты. Если на карте лежал интернет-режим, через
+     * SAVE_DEBOUNCE_S секунд после старта туда один раз запишется
+     * эфир - прибор теперь всегда стартует в эфире, это и есть правда. */
+    s_saved.volume     = set.volume;
+    s_saved.mode       = set.last_mode;
+    s_saved.band       = s_state.band;
+    s_saved.freq_khz   = s_state.freq_khz;
+    s_saved.preset_fm  = set.last_preset_fm;
+    s_saved.preset_net = set.last_preset_net;
+    s_pending_valid    = false;
 
 /* Стек этой задачи - В PSRAM.
      *

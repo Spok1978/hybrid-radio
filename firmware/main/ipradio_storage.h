@@ -94,6 +94,12 @@ typedef struct {
     ipradio_preset_t   net[IPRADIO_PRESET_MAX];
 } ipradio_store_t;
 
+/** Включить питание группы выводов VDD_IO_5 (LDO VO4 = 3,3 В): слот
+ *  карты и выход I²S к ЦАП. Держится включённым до конца работы.
+ *  Вызывать из app_main до ipradio_storage_init() и ipradio_audio_init();
+ *  повторный вызов ничего не делает. */
+esp_err_t ipradio_io5_power_init(void);
+
 /** Смонтировать карту и прочитать файл.
  *  Возвращает ESP_OK и при повреждении файла: в этом случае store
  *  заполняется умолчаниями, а в журнал уходит предупреждение.
@@ -108,6 +114,12 @@ esp_err_t ipradio_storage_save(const ipradio_store_t *in);
 
 /** Сохранить только настройки, не трогая пресеты. */
 esp_err_t ipradio_storage_save_settings(const ipradio_settings_t *s);
+
+/** Перед сном: дождаться конца идущей записи и отмонтировать карту.
+ *  После вызова запись невозможна (ipradio_storage_ready() = false).
+ *  Добавлено 2026-11-28: прерванная запись файла не спасается
+ *  сохранением при изменении (разбор №2, §3.2). */
+void ipradio_storage_shutdown(void);
 
 /** Начать правку хранилища НА МЕСТЕ.
  *
