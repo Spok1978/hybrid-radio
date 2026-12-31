@@ -402,6 +402,15 @@ void ipradio_clock_ui_open(void (*on_close)(void *ctx), void *ctx)
     lv_obj_move_foreground(s_screen);
 }
 
+/* Поля часов - и только они: пока экран был открыт, громкость
+ * и станцию могли поменять (ревью, R-13). */
+static void set_clock(ipradio_settings_t *set, const void *ctx)
+{
+    (void) ctx;
+    memcpy(set->tz, s_set.tz, sizeof(set->tz));
+    set->clock_24h = s_set.clock_24h;
+}
+
 void ipradio_clock_ui_close(void)
 {
     if (!s_screen || !s_visible) {
@@ -412,10 +421,7 @@ void ipradio_clock_ui_close(void)
      * и писать карту на каждое нажатие незачем. */
     snprintf(s_set.tz, sizeof(s_set.tz), "%s", ZONES[s_zone].tz);
 
-    /* Читать хранилище целиком тут было незачем и вдвойне вредно:
-     * прочитанное всё равно затиралось нашим s_set, а 2548 байт
-     * на стеке задачи lvgl роняли панель. */
-    if (ipradio_storage_save_settings(&s_set) != ESP_OK) {
+    if (ipradio_storage_update_settings(set_clock, NULL) != ESP_OK) {
         ESP_LOGW(TAG, "настройки часов не сохранились");
     }
 

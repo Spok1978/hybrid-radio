@@ -545,6 +545,30 @@ static void test_nothing_to_start(void)
 }
 
 /* ------------------------------------------------------------------ *
+ *  12. Автомат не трогает чужие настройки (R-13)
+ * ------------------------------------------------------------------ */
+
+static void test_settings_owners(void)
+{
+    printf("I (state) чьи это настройки\n");
+
+    fake_storage_reset();
+    ipradio_state_init();
+    ticks(20);
+
+    /* Человек поменял яркость и часы, следом - громкость. */
+    ipradio_settings_t *set = &fake_storage_raw()->settings;
+    set->brightness = 33;
+    set->clock_24h  = false;
+    snprintf(set->tz, sizeof(set->tz), "EET-2");
+    post(IPRADIO_EV_VOLUME_SET, 71);
+    ticks(20);
+    check(set->volume == 71, "громкость записана");
+    check(set->brightness == 33 && !set->clock_24h &&
+          strcmp(set->tz, "EET-2") == 0, "яркость и часы остались новыми");
+}
+
+/* ------------------------------------------------------------------ *
  *  Запуск
  * ------------------------------------------------------------------ */
 
@@ -569,6 +593,7 @@ bool test_state_run(void)
     test_hold_without_url();
     test_card_out_of_range();
     test_nothing_to_start();
+    test_settings_owners();
 
     if (s_fail == 0) {
         printf("W (state) === сошлось всё: %d проверок ===\n", s_pass);

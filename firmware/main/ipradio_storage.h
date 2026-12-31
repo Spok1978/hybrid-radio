@@ -119,8 +119,17 @@ void ipradio_storage_get(ipradio_store_t *out);
 /** Записать. Атомарно, с чередованием двух копий. */
 esp_err_t ipradio_storage_save(const ipradio_store_t *in);
 
-/** Сохранить только настройки, не трогая пресеты. */
-esp_err_t ipradio_storage_save_settings(const ipradio_settings_t *s);
+/** Поправить настройки и записать.
+ *
+ *  fn меняет ТОЛЬКО СВОИ поля в рабочей копии. Она вызывается под замком
+ *  хранилища: должна быть короткой и не звать другие функции модуля.
+ *
+ *  Прежде сюда передавали структуру целиком, и экран часов, открытый
+ *  минуту назад, возвращал на карту старую громкость (ревью, R-13).
+ *
+ *  Без карты настройки меняются в памяти, ответ - ESP_ERR_NOT_FOUND. */
+esp_err_t ipradio_storage_update_settings(
+    void (*fn)(ipradio_settings_t *set, const void *ctx), const void *ctx);
 
 /** Перед сном: дождаться конца идущей записи и отмонтировать карту.
  *  После вызова запись невозможна (ipradio_storage_ready() = false).

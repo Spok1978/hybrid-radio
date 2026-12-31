@@ -491,6 +491,37 @@ static void test_unsaved(void)
     check(has_station(5, "Пятая"), "и правка действительно на карте");
 }
 
+static void set_volume_77(ipradio_settings_t *set, const void *ctx)
+{
+    (void) ctx;
+    set->volume = 77;
+}
+
+static void set_tz(ipradio_settings_t *set, const void *ctx)
+{
+    snprintf(set->tz, sizeof(set->tz), "%s", (const char *) ctx);
+}
+
+/* R-13: каждый меняет своё, чужое остаётся. */
+static void test_settings(void)
+{
+    printf("I (storage) настройки с двух экранов\n");
+
+    good_card();
+    ipradio_settings_t before, after;
+    ipradio_storage_get_settings(&before);
+    check(ipradio_storage_update_settings(set_volume_77, NULL) == ESP_OK &&
+          ipradio_storage_update_settings(set_tz, "EET-2") == ESP_OK,
+          "обе записи прошли");
+    reboot();
+    ipradio_storage_get_settings(&after);
+    check(after.volume == 77 && strcmp(after.tz, "EET-2") == 0,
+          "после перезапуска на карте обе правки");
+    check(after.brightness == before.brightness &&
+          after.last_freq_khz == before.last_freq_khz &&
+          has_station(2, "Вторая"), "остальное не изменилось");
+}
+
 /* R-28. */
 static void test_no_card(void)
 {
@@ -501,8 +532,7 @@ static void test_no_card(void)
     ipradio_storage_init();
     ipradio_settings_t set;
     ipradio_storage_get_settings(&set);
-    set.volume = 77;
-    check(ipradio_storage_save_settings(&set) == ESP_ERR_NOT_FOUND,
+    check(ipradio_storage_update_settings(set_volume_77, NULL) == ESP_ERR_NOT_FOUND,
           "без карты: настройки не сохранены, и это сказано");
     ipradio_storage_get_settings(&set);
     check(set.volume == 77, "без карты: в памяти они новые");
@@ -555,7 +585,7 @@ static void test_read_errors(void)
         ipradio_settings_t set;
         ipradio_storage_get_settings(&set);
         snprintf(msg, sizeof(msg), "%s: и для настроек тоже", HOW[how]);
-        check(ipradio_storage_save_settings(&set) != ESP_OK, msg);
+        check(ipradio_storage_update_settings(set_volume_77, NULL) != ESP_OK, msg);
         snprintf(msg, sizeof(msg), "%s: работаем с умолчаниями", HOW[how]);
         check(set.last_freq_khz == 102500 && !has_station(1, "Первая"), msg);
         reboot();
@@ -604,6 +634,7 @@ int main(void)
     test_plain();
     test_write_errors();
     test_power_cut();
+    test_settings();
     test_no_card();
     test_unsaved();
     test_read_errors();

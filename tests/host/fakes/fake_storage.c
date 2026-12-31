@@ -115,13 +115,14 @@ esp_err_t ipradio_storage_save(const ipradio_store_t *in)
     return ESP_OK;
 }
 
-esp_err_t ipradio_storage_save_settings(const ipradio_settings_t *s)
+esp_err_t ipradio_storage_update_settings(
+    void (*fn)(ipradio_settings_t *set, const void *ctx), const void *ctx)
 {
-    if (!s) {
+    if (!fn) {
         return ESP_ERR_INVALID_ARG;
     }
     s_settings_calls++;
-    s_store.settings = *s;
+    fn(&s_store.settings, ctx);
     if (!s_ready) {
         return ESP_ERR_NOT_FOUND;   /* в памяти - да, на карте - нет */
     }

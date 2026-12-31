@@ -659,19 +659,22 @@ static bool persist_equal(const persist_t *a, const persist_t *b)
            a->preset_fm == b->preset_fm && a->preset_net == b->preset_net;
 }
 
+/* Поля автомата. Яркость и часы - не его, их не трогает. */
+static void persist_apply(ipradio_settings_t *set, const void *ctx)
+{
+    const persist_t *p = ctx;
+
+    set->volume          = p->volume;
+    set->last_mode       = p->mode;
+    set->last_band       = p->band;
+    set->last_freq_khz   = p->freq_khz;
+    set->last_preset_fm  = p->preset_fm;
+    set->last_preset_net = p->preset_net;
+}
+
 static void persist_write(const persist_t *p)
 {
-    ipradio_settings_t set;
-    ipradio_storage_get_settings(&set);
-
-    set.volume          = p->volume;
-    set.last_mode       = p->mode;
-    set.last_band       = p->band;
-    set.last_freq_khz   = p->freq_khz;
-    set.last_preset_fm  = p->preset_fm;
-    set.last_preset_net = p->preset_net;
-
-    esp_err_t err = ipradio_storage_save_settings(&set);
+    esp_err_t err = ipradio_storage_update_settings(persist_apply, p);
     if (err == ESP_OK) {
         s_saved = *p;
         ESP_LOGI(TAG, "настройки сохранены");

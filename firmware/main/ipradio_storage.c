@@ -71,13 +71,11 @@ static uint32_t        s_generation;   /* растёт при каждой за�
  * оказывались ОБЕ копии. Двойное хранение с контрольной суммой тут
  * не спасает - оно защищает от обрыва питания, а не от двух писателей.
  *
- * ЧТО ЭТОТ ЗАМОК НЕ ЛЕЧИТ: потерю обновления. Все зовущие делают
- * «прочитать всё - изменить одно поле - записать всё», и если двое
- * сделают это подряд, второй затрёт правку первого. Файл при этом
- * останется целым. Лечится это только сведением записи в одну задачу
- * либо API вида «измени вот это поле», и делать так стоит, когда
- * появится повод: сейчас одновременные правки - редкость, а порча
- * файла была бы потерей всех настроек. */
+ * Сам по себе замок не спасает от потерянной правки: кто прочитал всё,
+ * изменил одно поле и записал всё, затрёт чужое изменение, сделанное
+ * между чтением и записью. Поэтому менять содержимое надо НА МЕСТЕ:
+ * ячейки - между edit_begin() и edit_end(), настройки - через
+ * ipradio_storage_update_settings(). */
 static SemaphoreHandle_t s_lock;
 static bool            s_next_is_b;    /* куда писать в следующий раз */
 static bool            s_unsaved;      /* в памяти есть то, чего нет на карте */
@@ -539,9 +537,10 @@ esp_err_t ipradio_storage_edit_end(bool save)
     return err;
 }
 
-esp_err_t ipradio_storage_save_settings(const ipradio_settings_t *s)
+esp_err_t ipradio_storage_update_settings(
+    void (*fn)(ipradio_settings_t *set, const void *ctx), const void *ctx)
 {
-    if (!s) {
+    if (!fn) {
         return ESP_ERR_INVALID_ARG;
     }
     /* Правим на месте, не копируя банки.
@@ -550,7 +549,7 @@ esp_err_t ipradio_storage_save_settings(const ipradio_settings_t *s)
      * одной подструктуры. После разделения банков это около пяти
      * килобайт, и зовётся отсюда в том числе задача lvgl. */
     xSemaphoreTake(s_lock, portMAX_DELAY);
-    s_store.settings = *s;
+    fn(&s_store.settings, ctx);
     esp_err_t err = save_locked();
     xSemaphoreGive(s_lock);
     return err;

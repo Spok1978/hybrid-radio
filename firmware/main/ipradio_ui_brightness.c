@@ -175,6 +175,12 @@ void ipradio_brightness_ui_open(void (*on_close)(void *ctx), void *ctx)
     lv_obj_move_foreground(s_screen);
 }
 
+static void set_brightness(ipradio_settings_t *set, const void *ctx)
+{
+    (void) ctx;
+    set->brightness = (uint8_t) s_level;
+}
+
 static void finish(bool keep)
 {
     if (!s_screen || !s_visible) {
@@ -182,13 +188,7 @@ static void finish(bool keep)
     }
 
     if (keep) {
-        /* Не целое хранилище на стеке: 2548 байт в задаче lvgl -
-         * это перезагрузка. Берём только настройки. */
-        ipradio_settings_t set;
-        ipradio_storage_get_settings(&set);
-        set.brightness = (uint8_t) s_level;
-
-        if (ipradio_storage_save_settings(&set) != ESP_OK) {
+        if (ipradio_storage_update_settings(set_brightness, NULL) != ESP_OK) {
             /* Записать не вышло. Яркость всё равно оставляем такой,
              * какую человек выбрал: до выключения она будет верной,
              * а спорить с ним из-за карты незачем. */
