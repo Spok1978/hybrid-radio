@@ -441,6 +441,28 @@ static void test_power_cut(void)
     check(ok, "прежние станции пережили обрыв на любом шаге");
 }
 
+/* R-12: признак «в памяти есть, на карте нет». */
+static void test_unsaved(void)
+{
+    printf("I (storage) несохранённая правка\n");
+
+    good_card();
+    ipradio_storage_init();
+    check(!ipradio_storage_unsaved(), "после чтения карты всё сохранено");
+    s_fail_rename = true;
+    put_station(5, "Пятая");
+    check(ipradio_storage_unsaved(), "неудачная запись оставляет признак");
+    s_fail_rename = false;
+    ipradio_storage_edit_begin();
+    ipradio_storage_edit_end(false);
+    check(ipradio_storage_unsaved(), "правка без записи его не снимает");
+    ipradio_storage_edit_begin();
+    check(ipradio_storage_edit_end(true) == ESP_OK &&
+          !ipradio_storage_unsaved(), "удачная снимает");
+    reboot();
+    check(has_station(5, "Пятая"), "и правка действительно на карте");
+}
+
 /* R-02. */
 static void test_read_errors(void)
 {
@@ -521,6 +543,7 @@ int main(void)
     test_plain();
     test_write_errors();
     test_power_cut();
+    test_unsaved();
     test_read_errors();
     test_both_spoiled();
 

@@ -80,6 +80,7 @@ static uint32_t        s_generation;   /* растёт при каждой за�
  * файла была бы потерей всех настроек. */
 static SemaphoreHandle_t s_lock;
 static bool            s_next_is_b;    /* куда писать в следующий раз */
+static bool            s_unsaved;      /* в памяти есть то, чего нет на карте */
 
 /* ------------------------------------------------------------------ *
  *  Умолчания
@@ -461,6 +462,7 @@ static esp_err_t save_locked(void)
         return ESP_ERR_NOT_FOUND;
     }
 
+    s_unsaved = true;
     s_generation++;
 
     char *payload = ipradio_store_build(&s_store, s_generation);
@@ -477,6 +479,7 @@ static esp_err_t save_locked(void)
          * заставила бы нас в следующий раз затереть единственную
          * целую копию. */
         s_next_is_b = !s_next_is_b;
+        s_unsaved = false;
         ESP_LOGI(TAG, "сохранено в %s, поколение %" PRIu32,
                  s_next_is_b ? "A" : "B", s_generation);
     }
@@ -508,6 +511,11 @@ ipradio_store_t *ipradio_storage_edit_begin(void)
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
     return &s_store;
+}
+
+bool ipradio_storage_unsaved(void)
+{
+    return s_unsaved;
 }
 
 esp_err_t ipradio_storage_edit_end(bool save)

@@ -223,6 +223,48 @@ static void test_card_trouble(void)
     fake_storage_fail_writes(false);
 }
 
+/* Запись не прошла, человек повторяет то же самое (R-12).
+ *
+ * В памяти правка уже есть, на карте её нет. Ответ «уже так и есть»
+ * был бы ложью: после выключения правка пропала бы. */
+static void test_retry_after_failure(void)
+{
+    printf("I (pedit) повтор после неудачной записи\n");
+
+    /* Та же станция из поиска. */
+    fake_storage_reset();
+    int cell = -1;
+    fake_storage_fail_writes(true);
+    check(ipradio_preset_put_net(0, "Станция", "http://s/1", NULL, &cell)
+          == IPRADIO_PEDIT_WRITE_FAILED, "станция: отказ виден");
+    check(ipradio_preset_put_net(0, "Станция", "http://s/1", NULL, &cell)
+          == IPRADIO_PEDIT_WRITE_FAILED, "станция: повтор на больной карте - снова отказ");
+    fake_storage_fail_writes(false);
+    check(ipradio_preset_put_net(0, "Станция", "http://s/1", NULL, &cell)
+          == IPRADIO_PEDIT_OK && cell == 1, "станция: повтор прошёл, ячейка та же");
+    check(fake_storage_writes() == 1, "станция: и действительно записан");
+    unlocked("станция");
+
+    /* То же имя. */
+    fake_storage_fail_writes(true);
+    ipradio_preset_rename(IPRADIO_MODE_NET, 1, "Имя");
+    fake_storage_fail_writes(false);
+    check(ipradio_preset_rename(IPRADIO_MODE_NET, 1, "Имя") == IPRADIO_PEDIT_OK &&
+          fake_storage_writes() == 2, "имя: повтор действительно записан");
+    unlocked("имя");
+
+    /* Удаление. */
+    fake_storage_fail_writes(true);
+    check(ipradio_preset_clear(IPRADIO_MODE_NET, 1) == IPRADIO_PEDIT_WRITE_FAILED,
+          "удаление: отказ виден");
+    fake_storage_fail_writes(false);
+    check(ipradio_preset_clear(IPRADIO_MODE_NET, 1) == IPRADIO_PEDIT_OK &&
+          fake_storage_writes() == 3, "удаление: повтор действительно записан");
+    check(ipradio_preset_clear(IPRADIO_MODE_NET, 1) == IPRADIO_PEDIT_EMPTY &&
+          fake_storage_writes() == 3, "удаление: дальше писать нечего");
+    unlocked("удаление");
+}
+
 bool test_preset_edit_run(void)
 {
     s_pass = 0;
@@ -234,6 +276,7 @@ bool test_preset_edit_run(void)
     test_clear();
     test_put_net();
     test_card_trouble();
+    test_retry_after_failure();
 
     if (s_fail == 0) {
         printf("W (pedit) === сошлось всё: %d проверок ===\n", s_pass);

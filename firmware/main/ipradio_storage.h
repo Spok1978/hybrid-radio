@@ -155,6 +155,13 @@ ipradio_store_t *ipradio_storage_edit_begin(void);
  *  так делают, когда менять ничего не пришлось). */
 esp_err_t ipradio_storage_edit_end(bool save);
 
+/** Последняя запись не удалась: правки есть в памяти, но не на карте.
+ *
+ *  Звать между edit_begin() и edit_end(). Нужно тому, кто собирается
+ *  ответить «уже так и есть» и ничего не писать: после неудачной
+ *  записи это было бы неправдой (ревью, R-12). */
+bool ipradio_storage_unsaved(void);
+
 /** Есть ли карта и читается ли она. */
 bool ipradio_storage_ready(void);
 

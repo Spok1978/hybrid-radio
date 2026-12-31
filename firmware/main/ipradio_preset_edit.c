@@ -26,6 +26,13 @@ static ipradio_pedit_t finish(bool save)
            ? IPRADIO_PEDIT_OK : IPRADIO_PEDIT_WRITE_FAILED;
 }
 
+/* Менять в памяти нечего. Но если прошлая запись не удалась, на карте
+ * этого ещё нет: тогда пробуем записать снова, а не отвечаем «готово». */
+static ipradio_pedit_t finish_unchanged(void)
+{
+    return finish(ipradio_storage_unsaved());
+}
+
 /* Скопировать имя, срезав пробелы по краям.
  *
  * Пробелом считаются только ASCII-пробел и табуляция: все байты
@@ -78,8 +85,7 @@ ipradio_pedit_t ipradio_preset_rename(ipradio_mode_t mode, int cell,
 
     /* То же имя - писать на карту незачем. */
     if (strcmp(p->name, clean) == 0) {
-        ipradio_storage_edit_end(false);
-        return IPRADIO_PEDIT_OK;
+        return finish_unchanged();
     }
 
     memcpy(p->name, clean, strlen(clean) + 1);
@@ -99,6 +105,10 @@ ipradio_pedit_t ipradio_preset_clear(ipradio_mode_t mode, int cell)
 
     ipradio_preset_t *p = &ipradio_storage_bank(st, mode)[cell - 1];
     if (!p->used) {
+        /* Возможно, её очистили только что, а на карту не легло. */
+        if (ipradio_storage_unsaved()) {
+            return finish(true);
+        }
         ipradio_storage_edit_end(false);
         return IPRADIO_PEDIT_EMPTY;
     }
@@ -137,11 +147,10 @@ ipradio_pedit_t ipradio_preset_put_net(int cell, const char *name,
          * тогда просто включаем её, второй такой же не заводим. */
         for (int c = 0; c < IPRADIO_PRESET_MAX; c++) {
             if (bank[c].used && strcmp(bank[c].url, url) == 0) {
-                ipradio_storage_edit_end(false);
                 if (out_cell) {
                     *out_cell = c + 1;
                 }
-                return IPRADIO_PEDIT_OK;
+                return finish_unchanged();
             }
         }
         for (int c = 0; c < IPRADIO_PRESET_MAX; c++) {

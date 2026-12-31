@@ -29,6 +29,7 @@ static uint32_t        s_generation;
 static int  s_edit_depth;
 static bool s_ready = true;
 static bool s_fail_writes;
+static bool s_unsaved;
 static int  s_writes;
 
 /* --- то, чем пользуется тест -------------------------------------- */
@@ -48,6 +49,7 @@ void fake_storage_reset(void)
     s_edit_depth  = 0;
     s_ready       = true;
     s_fail_writes = false;
+    s_unsaved     = false;
     s_writes      = 0;
 }
 
@@ -133,12 +135,18 @@ esp_err_t ipradio_storage_edit_end(bool save)
         /* Настоящее поднимает поколение ДО попытки записи
          * (save_locked в ipradio_storage.c) - повторяем. */
         s_generation++;
+        s_unsaved = s_fail_writes;
         if (s_fail_writes) {
             return ESP_FAIL;
         }
         s_writes++;
     }
     return ESP_OK;
+}
+
+bool ipradio_storage_unsaved(void)
+{
+    return s_unsaved;
 }
 
 bool ipradio_storage_ready(void)
