@@ -277,10 +277,6 @@ static void apply_preset_pressed(int32_t cell)
         return;
     }
 
-    /* Отмечаем сам факт нажатия, до всего прочего: человек попросил,
-     * и мост должен об этом узнать, даже если ячейка та же самая. */
-    s_state.preset_seq++;
-
     /* Банк берём по ТЕКУЩЕМУ режиму.
      *
      * До 2026-09-15 банк был один на оба режима, тип лежал в самой
@@ -292,8 +288,12 @@ static void apply_preset_pressed(int32_t cell)
      * Одна ячейка, а не весь банк: полная копия не влезает в стек
      * этой задачи вместе с тем, что зовётся дальше. */
     ipradio_preset_t p;
-    if (ipradio_storage_get_preset(s_state.mode, (int) cell, &p)) {
-        load_preset(&p, (int8_t) cell);
+    if (ipradio_storage_get_preset(s_state.mode, (int) cell, &p) &&
+        load_preset(&p, (int8_t) cell)) {
+        /* Отмечаем нажатие: мост должен узнать о нём, даже если ячейка
+         * та же самая. Но только когда есть что включать - иначе пустая
+         * кнопка перезапускала бы играющий поток (ревью, R-17). */
+        s_state.preset_seq++;
     }
 }
 
@@ -527,6 +527,14 @@ static void apply_station_step(int32_t steps)
     int next = (cur < 0) ? 0 : (cur + (int) steps) % n;
     if (next < 0) {
         next += n;
+    }
+
+    if (next == cur) {
+        /* Станция одна (или полный круг) - мы уже на ней. Включать
+         * заново нечего: мост поток не тронет, а на экране навсегда
+         * осталось бы «Подключение» (ревью, R-17). */
+        ipradio_storage_edit_end(false);
+        return;
     }
 
     ipradio_preset_t chosen = bank[list[next] - 1];

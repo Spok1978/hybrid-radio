@@ -506,6 +506,45 @@ static void test_card_out_of_range(void)
 }
 
 /* ------------------------------------------------------------------ *
+ *  9. Пустая кнопка и шаг при одной станции (R-17)
+ * ------------------------------------------------------------------ */
+
+static void test_nothing_to_start(void)
+{
+    printf("I (state) включать нечего\n");
+
+    fake_storage_reset();
+    put_station(IPRADIO_MODE_NET, 3, "Одна");
+    go_net();
+    post(IPRADIO_EV_PRESET_PRESSED, 3);
+    post(IPRADIO_EV_PLAY_STATE, IPRADIO_PLAY_PLAYING);
+
+    uint16_t seq = now().preset_seq;
+    post(IPRADIO_EV_PRESET_PRESSED, 6);
+    check(now().preset_seq == seq,
+          "пустая кнопка не перезапускает поток");
+    check(now().play == IPRADIO_PLAY_PLAYING && now().active_preset == 3,
+          "и на экране ничего не меняет");
+
+    post(IPRADIO_EV_TUNE_DELTA, 1);
+    check(now().play == IPRADIO_PLAY_PLAYING,
+          "одна станция: поворот не вешает «Подключение»");
+    check(now().active_preset == 3 && now().preset_seq == seq,
+          "одна станция: поток не тронут");
+
+    post(IPRADIO_EV_PRESET_PRESSED, 3);
+    check((uint16_t) (now().preset_seq - seq) == 1,
+          "повторное нажатие своей кнопки перезапускает");
+
+    put_station(IPRADIO_MODE_NET, 4, "Вторая");
+    post(IPRADIO_EV_PLAY_STATE, IPRADIO_PLAY_PLAYING);
+    post(IPRADIO_EV_TUNE_DELTA, 1);
+    check(now().active_preset == 4 && now().play == IPRADIO_PLAY_BUFFERING,
+          "две станции: поворот переключает");
+    go_fm();
+}
+
+/* ------------------------------------------------------------------ *
  *  Запуск
  * ------------------------------------------------------------------ */
 
@@ -529,6 +568,7 @@ bool test_state_run(void)
     test_settings_no_card();
     test_hold_without_url();
     test_card_out_of_range();
+    test_nothing_to_start();
 
     if (s_fail == 0) {
         printf("W (state) === сошлось всё: %d проверок ===\n", s_pass);
