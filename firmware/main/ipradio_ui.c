@@ -1439,6 +1439,14 @@ static void ui_task(void *arg)
             }
 
             ui_unlock();
+        } else if (have_snap) {
+            /* Экран занят, снимок не показан. Вернуть признак, иначе
+             * до следующего события на экране осталось бы старое.
+             * В s_pending лежит последний снимок - этот или новее
+             * (ревью, R-35). */
+            xSemaphoreTake(s_lock, portMAX_DELAY);
+            s_dirty = true;
+            xSemaphoreGive(s_lock);
         }
 
         /* 50 мс - шаг обновления часов и отсчёта бездействия. Чаще
