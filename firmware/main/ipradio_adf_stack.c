@@ -121,13 +121,6 @@ BaseType_t xTaskCreateRestrictedPinnedToCore(
         return pdFAIL;
     }
 
-    /* Буфер, выделенный ADF, нам не нужен: своим мы владеем сами
-     * и переиспользуем. Освобождаем сразу, иначе он утечёт - ADF
-     * его не освобождает никогда (audio_thread_cleanup - пустышка). */
-    if (pxTaskDefinition->puxStackBuffer) {
-        heap_caps_free(pxTaskDefinition->puxStackBuffer);
-    }
-
     const size_t want = (size_t) pxTaskDefinition->usStackDepth;
 
     slot_t *sl = slot_for(pxTaskDefinition->pcName);
@@ -187,6 +180,13 @@ BaseType_t xTaskCreateRestrictedPinnedToCore(
     if (pxCreatedTask) {
         *pxCreatedTask = h;
     }
+
+    /* Буфер, выделенный ADF, нам не нужен: своим мы владеем сами
+     * и переиспользуем. Освобождаем ТОЛЬКО при успехе: тогда ADF его
+     * не освобождает никогда (audio_thread_cleanup - пустышка), а при
+     * нашем отказе освобождает сам (audio_thread.c, метка
+     * audio_thread_create_error) - вышло бы дважды (ревью, R-04). */
+    heap_caps_free(pxTaskDefinition->puxStackBuffer);
 
     ESP_LOGI(TAG, "%s: стек %u байт в PSRAM", sl->name, (unsigned) want);
     return pdPASS;

@@ -29,6 +29,7 @@ OUT=selftest.exe
     test_json_hooks.c \
     test_preset_edit.c \
     test_store_limits.c \
+    test_adf_stack.c \
     fakes/fake_storage.c \
     fakes/fake_deps.c \
     "$MAIN/ipradio_selftest.c" \
