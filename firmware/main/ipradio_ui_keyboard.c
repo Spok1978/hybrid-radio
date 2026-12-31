@@ -468,6 +468,12 @@ void ipradio_keyboard_move(int delta)
 
     s_selected = (uint32_t) next;
     lv_buttonmatrix_set_selected_button(s_matrix, s_selected);
+
+    /* Ручку повернули - следующее нажатие относится уже к другой
+     * клавише и вторым для прежней не считается. Иначе две буквы,
+     * набранные быстро, закрывали бы клавиатуру (ревью, R-34). */
+    s_last_press_us   = 0;
+    s_last_was_insert = false;
 }
 
 void ipradio_keyboard_select(void)
