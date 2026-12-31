@@ -22,6 +22,7 @@ void ipradio_state_pump(void);
 /* Из поддельного хранилища. */
 void             fake_storage_reset(void);
 ipradio_store_t *fake_storage_raw(void);
+int              fake_storage_edit_depth(void);
 void             fake_storage_set_ready(bool ready);
 void             fake_storage_fail_writes(bool fail);
 int              fake_storage_settings_calls(void);
@@ -407,6 +408,56 @@ static void test_settings_no_card(void)
 }
 
 /* ------------------------------------------------------------------ *
+ *  8. Удержание без адреса не стирает ячейку (R-03)
+ * ------------------------------------------------------------------ */
+
+/* Встать в интернет-режим; сеть есть. */
+static void go_net(void)
+{
+    post(IPRADIO_EV_NET_STATE, IPRADIO_NET_CONNECTED);
+    if (now().mode != IPRADIO_MODE_NET) {
+        post(IPRADIO_EV_MODE_TOGGLE, 0);
+    }
+}
+
+static void go_fm(void)
+{
+    if (now().mode != IPRADIO_MODE_FM) {
+        post(IPRADIO_EV_MODE_TOGGLE, 0);
+    }
+}
+
+static void test_hold_without_url(void)
+{
+    printf("I (state) удержание, когда записывать нечего\n");
+
+    fake_storage_reset();
+    put_station(IPRADIO_MODE_NET, 2, "Вторая");
+    put_station(IPRADIO_MODE_NET, 5, "Пятая");
+    go_net();
+    post(IPRADIO_EV_PRESET_PRESSED, 2);
+
+    const ipradio_preset_t *net =
+        ipradio_storage_bank(fake_storage_raw(), IPRADIO_MODE_NET);
+
+    /* Играющую ячейку очистили с экрана: звук идёт, адреса больше нет. */
+    memset(ipradio_storage_bank(fake_storage_raw(), IPRADIO_MODE_NET) + 1, 0,
+           sizeof(ipradio_preset_t));
+    post(IPRADIO_EV_PRESET_HOLD, 5);
+    check(net[4].used && strcmp(net[4].url, "http://example/5") == 0,
+          "без адреса удержание не стёрло чужую ячейку");
+    check(now().active_preset == 2, "и отметку не передвинуло");
+    check(fake_storage_edit_depth() == 0, "замок хранилища отпущен");
+
+    /* Обычное удержание по-прежнему копирует станцию. */
+    post(IPRADIO_EV_PRESET_PRESSED, 5);
+    post(IPRADIO_EV_PRESET_HOLD, 7);
+    check(net[6].used && strcmp(net[6].url, "http://example/5") == 0,
+          "с адресом станция копируется");
+    go_fm();
+}
+
+/* ------------------------------------------------------------------ *
  *  Запуск
  * ------------------------------------------------------------------ */
 
@@ -428,6 +479,7 @@ bool test_state_run(void)
     test_preset_edited();
     test_net_preset_from_fm();
     test_settings_no_card();
+    test_hold_without_url();
 
     if (s_fail == 0) {
         printf("W (state) === сошлось всё: %d проверок ===\n", s_pass);

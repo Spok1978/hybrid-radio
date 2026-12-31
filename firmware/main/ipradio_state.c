@@ -306,6 +306,15 @@ static void apply_preset_hold(int32_t cell)
         }
     }
 
+    /* Записывать нечего: станция ещё не выбрана или её ячейку только
+     * что очистили. Ячейка без адреса не играет, а прежняя станция
+     * в ней была бы потеряна (ревью, R-03). */
+    if (s_state.mode == IPRADIO_MODE_NET && src_url[0] == '\0') {
+        ipradio_storage_edit_end(false);
+        ESP_LOGW(TAG, "адреса потока нет, ячейка %d не тронута", (int) cell);
+        return;
+    }
+
     ipradio_preset_t *p = &bank[cell - 1];
     memset(p, 0, sizeof(*p));
     p->used = true;
@@ -334,11 +343,6 @@ static void apply_preset_hold(int32_t cell)
          * мы можем только из неё. */
         memcpy(p->url,         src_url,  sizeof(p->url));
         memcpy(p->stationuuid, src_uuid, sizeof(p->stationuuid));
-
-        if (p->url[0] == '\0') {
-            ESP_LOGW(TAG, "ячейка %d записана без адреса потока",
-                     (int) cell);
-        }
     }
 
     s_state.active_preset = (int8_t) cell;
