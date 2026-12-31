@@ -41,6 +41,7 @@
 #include "cJSON.h"
 
 #include "ipradio_net.h"
+#include "ipradio_text.h"
 #include "ipradio_state.h"
 
 static const char *TAG = "net";
@@ -446,6 +447,7 @@ typedef struct {
     char  *buf;
     size_t len;
     size_t cap;
+    bool   overflow;    /* ответ не влез: пользоваться им нельзя */
 } response_t;
 
 static esp_err_t http_collect(esp_http_client_event_t *evt)
@@ -455,13 +457,17 @@ static esp_err_t http_collect(esp_http_client_event_t *evt)
     if (evt->event_id != HTTP_EVENT_ON_DATA || !r) {
         return ESP_OK;
     }
+    if (r->overflow) {
+        return ESP_OK;
+    }
     if (r->len + evt->data_len >= r->cap) {
-        /* Ответ не влез. Раньше это происходило молча: буфер
-         * обрезался, разбор JSON падал, и человек видел «ничего
-         * не нашлось» вместо объяснения. */
-        ESP_LOGW(TAG, "ответ каталога больше %d КБ, обрезан",
+        /* Ответ не влез. Дальше не собираем ничего: следующий кусок
+         * покороче мог бы поместиться, и вышел бы ответ с дырой
+         * посередине. Отвергает его fetch_ex. */
+        ESP_LOGW(TAG, "ответ каталога больше %d КБ, не принят",
                  RESPONSE_MAX / 1024);
-        return ESP_OK;      /* ответ длиннее, чем мы готовы принять */
+        r->overflow = true;
+        return ESP_OK;
     }
     memcpy(r->buf + r->len, evt->data, evt->data_len);
     r->len += evt->data_len;
@@ -485,7 +491,7 @@ static char *fetch_ex(const char *path, bool post)
      * mbedTLS в PSRAM (docs/34-memory.md) этот довод отпал. Сертификаты
      * у всех трёх зеркал действительны (проверено 2026-10-08), корни -
      * из встроенного набора ESP-IDF (MBEDTLS_CERTIFICATE_BUNDLE). */
-    char url[256];
+    char url[400];
     snprintf(url, sizeof(url), "https://%s%s", s_mirror, path);
 
     response_t r = {
@@ -530,37 +536,20 @@ static char *fetch_ex(const char *path, bool post)
         free(r.buf);
         return NULL;
     }
+    if (r.overflow) {
+        /* Зеркало ни при чём, не меняем. */
+        free(r.buf);
+        return NULL;
+    }
 
     return r.buf;
-}
-
-/* Экранирование для строки запроса: пробелы и всё небезопасное
- * переводим в проценты, иначе поиск по названию с пробелом сломается. */
-static void url_escape(const char *src, char *dst, size_t dst_size)
-{
-    static const char *hex = "0123456789ABCDEF";
-    size_t j = 0;
-
-    for (size_t i = 0; src[i] && j + 4 < dst_size; i++) {
-        unsigned char c = (unsigned char) src[i];
-        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
-            (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.') {
-            dst[j++] = (char) c;
-        } else {
-            dst[j++] = '%';
-            dst[j++] = hex[c >> 4];
-            dst[j++] = hex[c & 0x0F];
-        }
-    }
-    dst[j] = '\0';
 }
 
 static void json_str(const cJSON *o, const char *k, char *dst, size_t n)
 {
     const cJSON *it = cJSON_GetObjectItemCaseSensitive(o, k);
     if (cJSON_IsString(it) && it->valuestring) {
-        strncpy(dst, it->valuestring, n - 1);
-        dst[n - 1] = '\0';
+        ipradio_text_copy(dst, n, it->valuestring);
     }
 }
 
@@ -723,11 +712,12 @@ static void pick_url(const cJSON *el, char *dst, size_t cap)
 static int search_once(const char *query,
                        ipradio_station_t *out, int max_items)
 {
+    /* Запрос - до 63 байт (IPRADIO_KB_TEXT_MAX), русская буква в нём
+     * занимает два байта и шесть знаков в адресе. */
+    char esc[IPRADIO_URL_ESCAPED(64)];
+    ipradio_url_escape(esc, sizeof(esc), query);
 
-    char esc[128];
-    url_escape(query, esc, sizeof(esc));
-
-    char path[256];
+    char path[320];
     /* hidebroken=true просит сервис не отдавать заведомо мёртвые
      * станции: у пользователя не должно быть выбора, который заведомо
      * не заиграет. Ограничение по числу — чтобы не тянуть мегабайты. */

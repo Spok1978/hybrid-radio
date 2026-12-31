@@ -23,6 +23,7 @@
 #include "board_pins.h"
 #include "ipradio_state.h"
 #include "ipradio_storage.h"
+#include "ipradio_text.h"
 #include "ipradio_watchdog.h"
 #include "ipradio_tuner.h"
 
@@ -999,8 +1000,7 @@ esp_err_t ipradio_post(const ipradio_event_t *ev)
     };
 
     if (ev->text) {
-        strncpy(e.text, ev->text, IPRADIO_NAME_MAX - 1);
-        e.text[IPRADIO_NAME_MAX - 1] = '\0';
+        ipradio_text_copy(e.text, sizeof(e.text), ev->text);
         e.has_text = true;
     }
 

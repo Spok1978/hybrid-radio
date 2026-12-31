@@ -9,7 +9,8 @@
  *     (test_json_hooks.c) — так он работает на плате с 2026-10-06;
  *   - правка ячеек банка (test_preset_edit.c);
  *   - формат при нехватке памяти и негодных числах (test_store_limits.c);
- *   - чей буфер стека у задач ADF (test_adf_stack.c).
+ *   - чей буфер стека у задач ADF (test_adf_stack.c);
+ *   - обрезка строк по границе буквы (test_text.c).
  *
  * Код возврата: 0 — всё сошлось, 1 — есть отказы.
  */
@@ -23,6 +24,7 @@ bool test_json_hooks_run(void);
 bool test_preset_edit_run(void);
 bool test_store_limits_run(void);
 bool test_adf_stack_run(void);
+bool test_text_run(void);
 
 int main(void)
 {
@@ -40,6 +42,8 @@ int main(void)
     ok &= test_store_limits_run();
     printf("\n");
     ok &= test_adf_stack_run();
+    printf("\n");
+    ok &= test_text_run();
 
     printf("\n%s\n", ok ? "ВСЁ СОШЛОСЬ" : "ЕСТЬ ОТКАЗЫ");
     return ok ? 0 : 1;

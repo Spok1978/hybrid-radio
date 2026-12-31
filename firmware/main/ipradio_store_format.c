@@ -19,6 +19,7 @@
 #include "cJSON.h"
 
 #include "ipradio_store_format.h"
+#include "ipradio_text.h"
 
 static const char *TAG = "store.fmt";
 
@@ -62,8 +63,7 @@ static void json_get_str(const cJSON *obj, const char *key,
 {
     const cJSON *it = cJSON_GetObjectItemCaseSensitive(obj, key);
     if (cJSON_IsString(it) && it->valuestring) {
-        strncpy(dst, it->valuestring, dst_size - 1);
-        dst[dst_size - 1] = '\0';
+        ipradio_text_copy(dst, dst_size, it->valuestring);
     }
 }
 

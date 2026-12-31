@@ -569,6 +569,27 @@ static void test_settings_owners(void)
 }
 
 /* ------------------------------------------------------------------ *
+ *  13. Длинное название песни (R-20)
+ * ------------------------------------------------------------------ */
+
+static void test_long_title(void)
+{
+    printf("I (state) длинное название песни\n");
+
+    /* 80 байт при поле в 63: последний байт - половина буквы. */
+    char title[100] = "";
+    for (int i = 0; i < 40; i++) {
+        strcat(title, "ж");
+    }
+    ipradio_event_t ev = { .type = IPRADIO_EV_ICY_UPDATE, .text = title };
+    ipradio_post(&ev);
+    ipradio_state_pump();
+    check(strlen(now().icy_title) == 62 &&
+          strncmp(now().icy_title, title, 62) == 0,
+          "обрезано по границе буквы");
+}
+
+/* ------------------------------------------------------------------ *
  *  Запуск
  * ------------------------------------------------------------------ */
 
@@ -594,6 +615,7 @@ bool test_state_run(void)
     test_card_out_of_range();
     test_nothing_to_start();
     test_settings_owners();
+    test_long_title();
 
     if (s_fail == 0) {
         printf("W (state) === сошлось всё: %d проверок ===\n", s_pass);
