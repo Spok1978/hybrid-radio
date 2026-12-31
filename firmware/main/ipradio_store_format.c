@@ -73,6 +73,22 @@ static int json_get_int(const cJSON *obj, const char *key, int fallback)
     return cJSON_IsNumber(it) ? it->valueint : fallback;
 }
 
+/* Число в заданных пределах. Прижимаем ДО приведения к короткому типу:
+ * иначе громкость 300 превращается в 44 (ревью, R-16). */
+static int json_get_ranged(const cJSON *obj, const char *key, int fallback,
+                           int lo, int hi)
+{
+    int v = json_get_int(obj, key, fallback);
+    return (v < lo) ? lo : (v > hi) ? hi : v;
+}
+
+/* Номер ячейки; всё, чего на приборе нет, - «ни на какой». */
+static int8_t json_get_cell(const cJSON *obj, const char *key)
+{
+    int v = json_get_int(obj, key, -1);
+    return (v >= 1 && v <= IPRADIO_PRESET_MAX) ? (int8_t) v : -1;
+}
+
 static bool json_get_bool(const cJSON *obj, const char *key, bool fallback)
 {
     const cJSON *it = cJSON_GetObjectItemCaseSensitive(obj, key);
@@ -243,7 +259,7 @@ bool ipradio_store_parse(const char *text, ipradio_store_t *st,
 
     const cJSON *set = cJSON_GetObjectItemCaseSensitive(payload, "settings");
     if (cJSON_IsObject(set)) {
-        st->settings.volume        = (uint8_t) json_get_int(set, "volume", 40);
+        st->settings.volume        = (uint8_t) json_get_ranged(set, "volume", 40, 0, 100);
         st->settings.last_mode     = (ipradio_mode_t) json_get_int(set, "last_mode", 0);
         st->settings.last_band     = (ipradio_band_t) json_get_int(set, "last_band", 1);
         st->settings.last_freq_khz = (uint32_t) json_get_int(set, "last_freq_khz", 102500);
@@ -251,21 +267,19 @@ bool ipradio_store_parse(const char *text, ipradio_store_t *st,
          * читаем единственное last_preset и кладём его тому режиму,
          * который был последним: в другом банке этот номер означал
          * бы чужую станцию. */
-        st->settings.last_preset_fm =
-            (int8_t) json_get_int(set, "last_preset_fm", -1);
-        st->settings.last_preset_net =
-            (int8_t) json_get_int(set, "last_preset_net", -1);
+        st->settings.last_preset_fm  = json_get_cell(set, "last_preset_fm");
+        st->settings.last_preset_net = json_get_cell(set, "last_preset_net");
 
         if (!cJSON_GetObjectItemCaseSensitive(set, "last_preset_fm") &&
             !cJSON_GetObjectItemCaseSensitive(set, "last_preset_net")) {
-            int8_t old_cell = (int8_t) json_get_int(set, "last_preset", -1);
+            int8_t old_cell = json_get_cell(set, "last_preset");
             if (st->settings.last_mode == IPRADIO_MODE_NET) {
                 st->settings.last_preset_net = old_cell;
             } else {
                 st->settings.last_preset_fm = old_cell;
             }
         }
-        st->settings.brightness    = (uint8_t) json_get_int(set, "brightness", 80);
+        st->settings.brightness    = (uint8_t) json_get_ranged(set, "brightness", 80, 0, 100);
         st->settings.clock_24h     = json_get_bool(set, "clock_24h", true);
         json_get_str(set, "tz", st->settings.tz, sizeof(st->settings.tz));
     }

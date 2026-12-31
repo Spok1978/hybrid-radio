@@ -458,6 +458,54 @@ static void test_hold_without_url(void)
 }
 
 /* ------------------------------------------------------------------ *
+ *  10. Частота с карты вне диапазона (R-16)
+ * ------------------------------------------------------------------ */
+
+static void test_card_out_of_range(void)
+{
+    printf("I (state) негодная частота на карте\n");
+
+    fake_storage_reset();
+    put_station(IPRADIO_MODE_FM, 1, "Хорошая");
+    put_station(IPRADIO_MODE_FM, 2, "УКВ");
+    put_station(IPRADIO_MODE_FM, 3, "Тоже хорошая");
+    ipradio_preset_t *fm =
+        ipradio_storage_bank(fake_storage_raw(), IPRADIO_MODE_FM);
+    fm[1].band     = IPRADIO_BAND_OIRT;
+    fm[1].freq_khz = 70000;
+    /* Диапазон в файле от старой сборки, а частота в FM: годится. */
+    fm[2].band     = IPRADIO_BAND_OIRT;
+
+    go_fm();
+    post(IPRADIO_EV_PRESET_PRESSED, 1);
+    post(IPRADIO_EV_PRESET_PRESSED, 2);
+    check(now().freq_khz == 100100 && now().active_preset == 1,
+          "ячейка УКВ не уводит приёмник из FM");
+    check(fm[1].used && fm[1].freq_khz == 70000,
+          "сама ячейка на карте не тронута");
+
+    post(IPRADIO_EV_TUNE_DELTA, 1);
+    check(now().active_preset == 3, "поворот перешагивает негодную");
+    check(now().band == IPRADIO_BAND_CCIR, "диапазон остался FM");
+
+    /* Последняя частота в настройках. */
+    static const uint32_t BAD[] = { 0, 70000, 87400, 108100, 0xFFFFFFFFu };
+    bool ok = true;
+    for (size_t i = 0; i < sizeof(BAD) / sizeof(BAD[0]); i++) {
+        fake_storage_reset();
+        fake_storage_raw()->settings.last_freq_khz = BAD[i];
+        ipradio_state_init();
+        ok = ok && now().freq_khz == 102500;
+    }
+    check(ok, "негодная последняя частота: включаемся на 102,5");
+
+    fake_storage_reset();
+    fake_storage_raw()->settings.last_freq_khz = 108000;
+    ipradio_state_init();
+    check(now().freq_khz == 108000, "край диапазона - годная частота");
+}
+
+/* ------------------------------------------------------------------ *
  *  Запуск
  * ------------------------------------------------------------------ */
 
@@ -480,6 +528,7 @@ bool test_state_run(void)
     test_net_preset_from_fm();
     test_settings_no_card();
     test_hold_without_url();
+    test_card_out_of_range();
 
     if (s_fail == 0) {
         printf("W (state) === сошлось всё: %d проверок ===\n", s_pass);

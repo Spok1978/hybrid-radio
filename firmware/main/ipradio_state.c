@@ -6,6 +6,7 @@
  * гонок между обработчиками событий нет по построению.
  */
 
+#include <inttypes.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -197,6 +198,23 @@ static void apply_mode_toggle(void)
  *  Пресеты
  * ------------------------------------------------------------------ */
 
+/* Есть ли такая частота на нашем приёмнике.
+ *
+ * Частоты приходят с карты, а там может лежать что угодно: файл
+ * от сборки с УКВ, правка руками. Автомат и тюнер из-за такой
+ * расходились: на экране одно, в эфире другое (ревью, R-16). */
+static bool freq_valid(ipradio_band_t band, uint32_t khz)
+{
+#if IPRADIO_ENABLE_OIRT
+    if (band == IPRADIO_BAND_OIRT) {
+        return khz >= TUNER_OIRT_MIN_KHZ && khz <= TUNER_OIRT_MAX_KHZ;
+    }
+#else
+    (void) band;
+#endif
+    return khz >= TUNER_CCIR_MIN_KHZ && khz <= TUNER_CCIR_MAX_KHZ;
+}
+
 /* Перенести содержимое ячейки в состояние.
  *
  * Тип хранится в самой ячейке, поэтому нажатие пресета САМО переключает
@@ -219,11 +237,21 @@ static bool load_preset(const ipradio_preset_t *p, int8_t cell)
         return false;
     }
 
+    if (p->type == IPRADIO_MODE_FM && !freq_valid(p->band, p->freq_khz)) {
+        ESP_LOGW(TAG, "пресет %d: частота %" PRIu32 " кГц вне диапазона, "
+                      "не включаем", cell, p->freq_khz);
+        return false;
+    }
+
     s_state.mode          = p->type;
     s_state.active_preset = cell;
 
     if (p->type == IPRADIO_MODE_FM) {
+#if IPRADIO_ENABLE_OIRT
         s_state.band     = p->band;
+#else
+        s_state.band     = IPRADIO_BAND_CCIR;
+#endif
         s_state.freq_khz = p->freq_khz;
         s_state.play     = IPRADIO_PLAY_PLAYING;
 
@@ -477,7 +505,9 @@ static void apply_station_step(int32_t steps)
         ipradio_storage_bank((ipradio_store_t *) store_p, s_state.mode);
 
     for (int i = 0; i < IPRADIO_PRESET_MAX; i++) {
-        if (!bank[i].used) {
+        if (!bank[i].used ||
+            (s_state.mode == IPRADIO_MODE_FM &&
+             !freq_valid(bank[i].band, bank[i].freq_khz))) {
             continue;
         }
         if (s_state.active_preset == i + 1) {
@@ -911,7 +941,8 @@ esp_err_t ipradio_state_init(void)
      * и только когда сеть действительно поднимется. */
     s_state.mode = IPRADIO_MODE_FM;
 
-    if (s_state.freq_khz == 0) {
+    if (!freq_valid(s_state.band, s_state.freq_khz)) {
+        s_state.band     = IPRADIO_BAND_CCIR;
         s_state.freq_khz = 102500;
     }
 

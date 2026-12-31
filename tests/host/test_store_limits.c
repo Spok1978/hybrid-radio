@@ -1,6 +1,6 @@
 /*
- * test_store_limits.c — формат хранилища, когда не хватило памяти
- * при записи.
+ * test_store_limits.c — формат хранилища в плохих условиях:
+ * не хватило памяти при записи, негодные числа в файле.
  *
  * Обычная печать и разбор проверяются в ipradio_selftest.c.
  */
@@ -85,10 +85,47 @@ static void test_out_of_memory(void)
     check(refused == s_fail_at - 1, "каждый отказ памяти виден вызывающему");
 }
 
+/* --- числа ----------------------------------------------------------- */
+
+/* Собрать файл с такими настройками и разобрать его. */
+static bool parse_settings(const char *settings, ipradio_store_t *out)
+{
+    char body[400], doc[500];
+    uint32_t gen;
+    snprintf(body, sizeof(body), "{\"generation\":1,\"settings\":%s}", settings);
+    snprintf(doc, sizeof(doc), "{\"crc\":\"%08x\",\"payload\":%s}",
+             (unsigned) ipradio_store_crc(body), body);
+    return ipradio_store_parse(doc, out, &gen);
+}
+
+static void test_numbers(void)
+{
+    static ipradio_store_t st;
+
+    check(parse_settings("{\"volume\":300,\"brightness\":300,"
+                         "\"last_preset_fm\":300,\"last_preset_net\":9}", &st),
+          "файл с большими числами читается");
+    check(st.settings.volume == 100, "громкость 300 - это 100, а не 44");
+    check(st.settings.brightness == 100, "яркость тоже");
+    check(st.settings.last_preset_fm == -1 && st.settings.last_preset_net == -1,
+          "ячейки с таким номером нет - не стоим ни на какой");
+
+    parse_settings("{\"volume\":-5,\"brightness\":-5}", &st);
+    check(st.settings.volume == 0 && st.settings.brightness == 0,
+          "отрицательные - это ноль");
+
+    parse_settings("{\"volume\":55,\"brightness\":70,"
+                   "\"last_preset_fm\":8,\"last_preset_net\":1}", &st);
+    check(st.settings.volume == 55 && st.settings.brightness == 70 &&
+          st.settings.last_preset_fm == 8 && st.settings.last_preset_net == 1,
+          "годные числа не тронуты");
+}
+
 bool test_store_limits_run(void)
 {
     printf("W (limits) === формат хранилища в плохих условиях ===\n");
     test_out_of_memory();
+    test_numbers();
     if (s_fail == 0) {
         printf("W (limits) === сошлось всё: %d проверок ===\n", s_pass);
     } else {
