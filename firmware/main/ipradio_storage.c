@@ -14,6 +14,7 @@
  * Разбор — docs/26-firmware-spec.md, §8.
  */
 
+#include <errno.h>
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -123,6 +124,15 @@ static char *read_whole_file(const char *path)
     return buf;
 }
 
+/* На карте лежит ровно то, что просили записать? */
+static bool file_matches(const char *path, const char *text)
+{
+    char *back = read_whole_file(path);
+    bool same = back && strcmp(back, text) == 0;
+    free(back);
+    return same;
+}
+
 static esp_err_t write_atomically(const char *path, const char *payload)
 {
     /* Обёртку с контрольной суммой складываем строкой сами.
@@ -173,11 +183,24 @@ static esp_err_t write_atomically(const char *path, const char *payload)
 
     /* Сначала на носитель, только потом переименование. Без этого
      * переименование может опередить данные. */
-    fflush(f);
-    fsync(fileno(f));
-    fclose(f);
+    bool flushed = (fflush(f) == 0) && (fsync(fileno(f)) == 0);
+    if (fclose(f) != 0 || !flushed) {
+        ESP_LOGE(TAG, "карта не приняла данные (errno %d)", errno);
+        goto done;
+    }
 
-    unlink(path);                    /* на FAT rename поверх не работает */
+    /* Перечитываем ДО удаления прежней копии: пока она на месте,
+     * негодная запись ничему не вредит (ревью, R-01). */
+    if (!file_matches(FILE_TMP, text)) {
+        ESP_LOGE(TAG, "записанное не совпало с тем, что просили");
+        goto done;
+    }
+
+    /* На FAT rename поверх не работает. Файла может ещё не быть. */
+    if (unlink(path) != 0 && errno != ENOENT) {
+        ESP_LOGE(TAG, "прежняя копия не удаляется (errno %d)", errno);
+        goto done;
+    }
     if (rename(FILE_TMP, path) != 0) {
         ESP_LOGE(TAG, "переименование не удалось");
         goto done;

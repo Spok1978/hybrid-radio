@@ -38,3 +38,19 @@ OUT=selftest.exe
     -o "$OUT"
 
 ./"$OUT"
+
+# Настоящее хранилище (ipradio_storage.c) - отдельной программой: у него
+# те же имена функций, что у подделки fakes/fake_storage.c.
+STORAGE_OUT=storagetest.exe
+
+"$GCC" -std=gnu17 -Wall -Wextra -Wno-unused-parameter -O1 -g -static \
+    -DIPRADIO_HOST_TEST=1 \
+    -I stubs \
+    -I "$MAIN" \
+    -I "$IDF/components/json/cJSON" \
+    test_storage.c \
+    "$MAIN/ipradio_store_format.c" \
+    "$IDF/components/json/cJSON/cJSON.c" \
+    -o "$STORAGE_OUT"
+
+./"$STORAGE_OUT"
