@@ -42,8 +42,16 @@ dependencies:
   ## в реестре и заявлены под цель esp32p4.
   waveshare/esp32_p4_wifi6_touch_lcd_5:
     version: "^1.0.4"
+  ##
+  ## Две версии ниже закреплены ТОЧНО (2026-12-31). dependencies.lock их
+  ## не держит: менеджер компонентов при сборке подбирает версии заново
+  ## и сам поставил 2.2.1 и 1.1.7, которые на приборе не проверялись.
+  ## eppp_link нам напрямую не нужен, его тянет esp_wifi_remote; здесь он
+  ## только ради версии. Менять - осознанно и с проверкой на плате.
   waveshare/esp_lcd_hx8394:
-    version: "^2.1.0"
+    version: "2.1.0"
+  espressif/eppp_link:
+    version: "1.1.6"
 
   ## Wi-Fi через сопроцессор ESP32-C6 — версии Waveshare, см. выше.
   espressif/esp_wifi_remote:
