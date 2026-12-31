@@ -56,8 +56,9 @@ esp_err_t ipradio_audio_init(void);
  *  регулятор в конвейере. */
 esp_err_t ipradio_audio_apply(const ipradio_snapshot_t *snap);
 
-/** Включить или выключить внешний усилитель TPA3118 (линия SD).
- *  Выключение переводит его выходы в высокоимпедансное состояние. */
+/** Включить или заглушить звук внешнего тракта.
+ *  Линия идёт на вывод XSMT ЦАП PCM5102A: у модуля усилителя TPA3116
+ *  своей линии отключения нет. */
 esp_err_t ipradio_audio_amp_enable(bool on);
 
 #ifdef __cplusplus

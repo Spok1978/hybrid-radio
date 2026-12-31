@@ -139,7 +139,7 @@ esp_err_t ipradio_audio_init(void)
     ipradio_audio_amp_enable(false);
 
     /* Штатный усилитель платы держим выключенным: звук идёт мимо него,
-     * через наш TPA3118. Иначе получилось бы двойное усиление. */
+     * через наш TPA3116. Иначе получилось бы двойное усиление. */
     gpio_config_t board_pa = {
         .pin_bit_mask = 1ULL << PIN_BOARD_PA_CTRL,
         .mode         = GPIO_MODE_OUTPUT,
@@ -157,9 +157,15 @@ esp_err_t ipradio_audio_init(void)
     gpio_set_level(PIN_BOARD_PA_CTRL, 0);
 #endif
 
-    ESP_LOGI(TAG, "тракт готов: усилитель выключен, штатный PA платы тоже");
+    /* Выводы I²S настраивает конвейер ADF (ipradio_netradio.c). */
+#if IPRADIO_USE_BOARD_CODEC
+    ESP_LOGI(TAG, "тракт готов: звук через кодек платы ES8311, "
+                  "внешний ЦАП заглушён");
+#else
+    ESP_LOGI(TAG, "тракт готов: внешний ЦАП заглушён, усилитель платы выключен");
     ESP_LOGI(TAG, "  I²S поднимет конвейер ADF: BCK=GPIO%d, LRCK=GPIO%d, DIN=GPIO%d",
              PIN_I2S_BCK, PIN_I2S_LRCK, PIN_I2S_DIN);
+#endif
 
     return ESP_OK;
 }
