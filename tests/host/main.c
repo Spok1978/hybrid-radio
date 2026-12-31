@@ -7,7 +7,8 @@
  *     у него своя задача, а тесту нужен пошаговый разбор;
  *   - формат хранилища ещё раз, со своими выделениями cJSON
  *     (test_json_hooks.c) — так он работает на плате с 2026-10-06;
- *   - правка ячеек банка (test_preset_edit.c).
+ *   - правка ячеек банка (test_preset_edit.c);
+ *   - формат при нехватке памяти (test_store_limits.c).
  *
  * Код возврата: 0 — всё сошлось, 1 — есть отказы.
  */
@@ -19,6 +20,7 @@
 bool test_state_run(void);
 bool test_json_hooks_run(void);
 bool test_preset_edit_run(void);
+bool test_store_limits_run(void);
 
 int main(void)
 {
@@ -32,6 +34,8 @@ int main(void)
     ok &= test_json_hooks_run();
     printf("\n");
     ok &= test_preset_edit_run();
+    printf("\n");
+    ok &= test_store_limits_run();
 
     printf("\n%s\n", ok ? "ВСЁ СОШЛОСЬ" : "ЕСТЬ ОТКАЗЫ");
     return ok ? 0 : 1;

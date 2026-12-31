@@ -318,13 +318,13 @@ static void sanitize(const char *src, char *dst, size_t dst_size)
     dst[j] = '\0';
 }
 
-/* Записать один банк массивом. */
-static void build_bank(cJSON *root, const char *key,
+/* Записать один банк массивом. false - не хватило памяти. */
+static bool build_bank(cJSON *root, const char *key,
                        const ipradio_preset_t *bank)
 {
     cJSON *arr = cJSON_AddArrayToObject(root, key);
     if (!arr) {
-        return;
+        return false;
     }
 
     char clean[IPRADIO_NAME_MAX];
@@ -333,8 +333,9 @@ static void build_bank(cJSON *root, const char *key,
         const ipradio_preset_t *p = &bank[i];
         cJSON *el = cJSON_CreateObject();
         if (!el) {
-            return;
+            return false;
         }
+        bool ok = true;
 
         /* Признак занятости пишем ЯВНО.
          *
@@ -343,25 +344,29 @@ static void build_bank(cJSON *root, const char *key,
          * занятой. После первой же перезагрузки банк выглядел полным:
          * на плате 2026-09-05 сохранить найденную станцию стало
          * некуда, экран писал «все ячейки заняты». */
-        cJSON_AddBoolToObject(el, "used", p->used);
+        ok &= cJSON_AddBoolToObject(el, "used", p->used) != NULL;
 
         if (p->used) {
             sanitize(p->name, clean, sizeof(clean));
-            cJSON_AddNumberToObject(el, "type", p->type);
-            cJSON_AddStringToObject(el, "name", clean);
+            ok &= cJSON_AddNumberToObject(el, "type", p->type) != NULL;
+            ok &= cJSON_AddStringToObject(el, "name", clean) != NULL;
 
             /* Пишем только то, что относится к этому виду станции:
              * у эфирной нет адреса, у интернетной - частоты. */
             if (p->type == IPRADIO_MODE_FM) {
-                cJSON_AddNumberToObject(el, "band",     p->band);
-                cJSON_AddNumberToObject(el, "freq_khz", p->freq_khz);
+                ok &= cJSON_AddNumberToObject(el, "band",     p->band) != NULL;
+                ok &= cJSON_AddNumberToObject(el, "freq_khz", p->freq_khz) != NULL;
             } else {
-                cJSON_AddStringToObject(el, "url",         p->url);
-                cJSON_AddStringToObject(el, "stationuuid", p->stationuuid);
+                ok &= cJSON_AddStringToObject(el, "url",         p->url) != NULL;
+                ok &= cJSON_AddStringToObject(el, "stationuuid", p->stationuuid) != NULL;
             }
         }
-        cJSON_AddItemToArray(arr, el);
+        if (!ok || !cJSON_AddItemToArray(arr, el)) {
+            cJSON_Delete(el);
+            return false;
+        }
     }
+    return true;
 }
 
 char *ipradio_store_build(const ipradio_store_t *st, uint32_t generation)
@@ -371,23 +376,27 @@ char *ipradio_store_build(const ipradio_store_t *st, uint32_t generation)
         return NULL;
     }
 
-    cJSON_AddNumberToObject(root, "generation", generation);
+    /* Каждое добавление может не пройти по памяти. Недописанный файл
+     * выглядел бы целым - сумма считается от него же - и заменил бы
+     * исправную копию (ревью, R-15). Поэтому либо всё, либо ничего. */
+    bool ok = true;
+    ok &= cJSON_AddNumberToObject(root, "generation", generation) != NULL;
 
     cJSON *set = cJSON_AddObjectToObject(root, "settings");
-    cJSON_AddNumberToObject(set, "volume",        st->settings.volume);
-    cJSON_AddNumberToObject(set, "last_mode",     st->settings.last_mode);
-    cJSON_AddNumberToObject(set, "last_band",     st->settings.last_band);
-    cJSON_AddNumberToObject(set, "last_freq_khz", st->settings.last_freq_khz);
-    cJSON_AddNumberToObject(set, "last_preset_fm",  st->settings.last_preset_fm);
-    cJSON_AddNumberToObject(set, "last_preset_net", st->settings.last_preset_net);
-    cJSON_AddNumberToObject(set, "brightness",    st->settings.brightness);
-    cJSON_AddBoolToObject  (set, "clock_24h",     st->settings.clock_24h);
-    cJSON_AddStringToObject(set, "tz",            st->settings.tz);
+    ok &= cJSON_AddNumberToObject(set, "volume",        st->settings.volume) != NULL;
+    ok &= cJSON_AddNumberToObject(set, "last_mode",     st->settings.last_mode) != NULL;
+    ok &= cJSON_AddNumberToObject(set, "last_band",     st->settings.last_band) != NULL;
+    ok &= cJSON_AddNumberToObject(set, "last_freq_khz", st->settings.last_freq_khz) != NULL;
+    ok &= cJSON_AddNumberToObject(set, "last_preset_fm",  st->settings.last_preset_fm) != NULL;
+    ok &= cJSON_AddNumberToObject(set, "last_preset_net", st->settings.last_preset_net) != NULL;
+    ok &= cJSON_AddNumberToObject(set, "brightness",    st->settings.brightness) != NULL;
+    ok &= cJSON_AddBoolToObject  (set, "clock_24h",     st->settings.clock_24h) != NULL;
+    ok &= cJSON_AddStringToObject(set, "tz",            st->settings.tz) != NULL;
 
-    build_bank(root, "presets_fm",  st->fm);
-    build_bank(root, "presets_net", st->net);
+    ok = ok && build_bank(root, "presets_fm",  st->fm);
+    ok = ok && build_bank(root, "presets_net", st->net);
 
-    char *text = cJSON_PrintUnformatted(root);
+    char *text = ok ? cJSON_PrintUnformatted(root) : NULL;
     cJSON_Delete(root);
     return text;
 }

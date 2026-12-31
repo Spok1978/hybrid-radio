@@ -57,7 +57,8 @@ uint32_t ipradio_store_crc(const char *s);
 bool ipradio_store_parse(const char *text, ipradio_store_t *st,
                          uint32_t *generation);
 
-/** Напечатать полезную часть. Строку освобождает вызывающий. */
+/** Напечатать полезную часть. Строку освобождает вызывающий.
+ *  NULL - не хватило памяти; неполного текста не бывает. */
 char *ipradio_store_build(const ipradio_store_t *st, uint32_t generation);
 
 #ifdef __cplusplus
