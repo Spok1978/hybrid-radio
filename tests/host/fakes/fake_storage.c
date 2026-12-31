@@ -31,6 +31,7 @@ static bool s_ready = true;
 static bool s_fail_writes;
 static bool s_unsaved;
 static int  s_writes;
+static int  s_settings_calls;
 
 /* --- то, чем пользуется тест -------------------------------------- */
 
@@ -51,6 +52,7 @@ void fake_storage_reset(void)
     s_fail_writes = false;
     s_unsaved     = false;
     s_writes      = 0;
+    s_settings_calls = 0;
 }
 
 /* Сколько правок открыто и не закрыто. После любого вызова - ноль. */
@@ -75,6 +77,12 @@ void fake_storage_fail_writes(bool fail)
 int fake_storage_writes(void)
 {
     return s_writes;
+}
+
+/* Сколько раз просили сохранить настройки, удачно или нет. */
+int fake_storage_settings_calls(void)
+{
+    return s_settings_calls;
 }
 
 ipradio_store_t *fake_storage_raw(void)
@@ -112,9 +120,13 @@ esp_err_t ipradio_storage_save_settings(const ipradio_settings_t *s)
     if (!s) {
         return ESP_ERR_INVALID_ARG;
     }
+    s_settings_calls++;
     s_store.settings = *s;
+    if (!s_ready) {
+        return ESP_ERR_NOT_FOUND;   /* в памяти - да, на карте - нет */
+    }
     s_generation++;
-    return ESP_OK;
+    return s_fail_writes ? ESP_FAIL : ESP_OK;
 }
 
 ipradio_store_t *ipradio_storage_edit_begin(void)

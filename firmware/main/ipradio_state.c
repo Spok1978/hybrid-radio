@@ -629,9 +629,15 @@ static void persist_write(const persist_t *p)
     set.last_preset_fm  = p->preset_fm;
     set.last_preset_net = p->preset_net;
 
-    if (ipradio_storage_save_settings(&set) == ESP_OK) {
+    esp_err_t err = ipradio_storage_save_settings(&set);
+    if (err == ESP_OK) {
         s_saved = *p;
         ESP_LOGI(TAG, "настройки сохранены");
+    } else if (err == ESP_ERR_NOT_FOUND) {
+        /* Карты нет, и до перезапуска она не появится: повторять
+         * незачем, иначе одна и та же строка идёт в журнал вечно. */
+        s_saved = *p;
+        ESP_LOGW(TAG, "карты нет, настройки - только до выключения");
     } else {
         ESP_LOGW(TAG, "настройки не сохранены, повторим при следующем тике");
     }

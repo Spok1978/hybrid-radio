@@ -491,13 +491,19 @@ esp_err_t ipradio_storage_save(const ipradio_store_t *in)
     if (!in) {
         return ESP_ERR_INVALID_ARG;
     }
-    if (!s_ready) {
+    if (!s_lock) {
         return ESP_ERR_NOT_FOUND;
     }
 
     /* Вся запись - под замком, включая временный файл: он один
-     * на всех, и два одновременных сохранения перемешали бы его. */
+     * на всех, и два одновременных сохранения перемешали бы его.
+     * Признак карты смотрим тоже под ним: пока мы ждали, её могли
+     * отмонтировать (ревью, R-28). */
     xSemaphoreTake(s_lock, portMAX_DELAY);
+    if (!s_ready) {
+        xSemaphoreGive(s_lock);
+        return ESP_ERR_NOT_FOUND;
+    }
     s_store = *in;
     esp_err_t err = save_locked();
     xSemaphoreGive(s_lock);
@@ -506,10 +512,15 @@ esp_err_t ipradio_storage_save(const ipradio_store_t *in)
 
 ipradio_store_t *ipradio_storage_edit_begin(void)
 {
-    if (!s_ready) {
+    if (!s_lock) {
         return NULL;
     }
+    /* Под замком - по той же причине, что в ipradio_storage_save(). */
     xSemaphoreTake(s_lock, portMAX_DELAY);
+    if (!s_ready) {
+        xSemaphoreGive(s_lock);
+        return NULL;
+    }
     return &s_store;
 }
 

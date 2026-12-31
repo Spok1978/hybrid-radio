@@ -271,7 +271,34 @@ esp_err_t esp_vfs_fat_sdcard_unmount(const char *path, sdmmc_card_t *card)
 #define rename  t_rename
 #define malloc  t_malloc
 
+/* Пока ждём замок, успевает случиться отключение карты (R-28). */
+#include "freertos/semphr.h"
+static bool s_shutdown_while_waiting;
+static int  s_locks;
+static BaseType_t t_take(SemaphoreHandle_t s, TickType_t t);
+static BaseType_t t_give(SemaphoreHandle_t s);
+#define xSemaphoreTake t_take
+#define xSemaphoreGive t_give
+
 #include "ipradio_storage.c"
+
+static BaseType_t t_take(SemaphoreHandle_t s, TickType_t t)
+{
+    (void) s; (void) t;
+    if (s_shutdown_while_waiting) {
+        s_shutdown_while_waiting = false;
+        ipradio_storage_shutdown();
+    }
+    s_locks++;
+    return pdTRUE;
+}
+
+static BaseType_t t_give(SemaphoreHandle_t s)
+{
+    (void) s;
+    s_locks--;
+    return pdTRUE;
+}
 
 #undef malloc
 
@@ -300,6 +327,7 @@ static void faults_off(void)
     s_fail_rename = s_fail_unlink = s_spoil_write = false;
     s_cut_at = s_step = 0;
     s_open_streams = 0;
+    s_locks = 0;            /* обрыв питания обрывает и запись под замком */
 }
 
 static void new_card(void)
@@ -463,6 +491,39 @@ static void test_unsaved(void)
     check(has_station(5, "Пятая"), "и правка действительно на карте");
 }
 
+/* R-28. */
+static void test_no_card(void)
+{
+    printf("I (storage) карты нет или её отключили\n");
+
+    new_card();
+    s_no_card = true;
+    ipradio_storage_init();
+    ipradio_settings_t set;
+    ipradio_storage_get_settings(&set);
+    set.volume = 77;
+    check(ipradio_storage_save_settings(&set) == ESP_ERR_NOT_FOUND,
+          "без карты: настройки не сохранены, и это сказано");
+    ipradio_storage_get_settings(&set);
+    check(set.volume == 77, "без карты: в памяти они новые");
+    check(ipradio_storage_edit_begin() == NULL && s_locks == 0,
+          "без карты: правка ячеек не начинается, замок свободен");
+
+    good_card();
+    s_shutdown_while_waiting = true;
+    check(ipradio_storage_edit_begin() == NULL && s_locks == 0,
+          "отключили, пока правка ждала замок: отказ");
+
+    good_card();
+    static ipradio_store_t st;
+    ipradio_storage_get(&st);
+    s_shutdown_while_waiting = true;
+    check(ipradio_storage_save(&st) == ESP_ERR_NOT_FOUND && s_locks == 0,
+          "отключили, пока запись ждала замок: отказ");
+    reboot();
+    check(has_station(2, "Вторая"), "станции на карте целы");
+}
+
 /* R-02. */
 static void test_read_errors(void)
 {
@@ -543,6 +604,7 @@ int main(void)
     test_plain();
     test_write_errors();
     test_power_cut();
+    test_no_card();
     test_unsaved();
     test_read_errors();
     test_both_spoiled();

@@ -22,6 +22,9 @@ void ipradio_state_pump(void);
 /* Из поддельного хранилища. */
 void             fake_storage_reset(void);
 ipradio_store_t *fake_storage_raw(void);
+void             fake_storage_set_ready(bool ready);
+void             fake_storage_fail_writes(bool fail);
+int              fake_storage_settings_calls(void);
 
 static int s_pass;
 static int s_fail;
@@ -362,6 +365,48 @@ static void test_net_preset_from_fm(void)
 }
 
 /* ------------------------------------------------------------------ *
+ *  11. Настройки без карты и при отказе записи (R-28)
+ * ------------------------------------------------------------------ */
+
+static void ticks(int n)
+{
+    while (n-- > 0) {
+        post(IPRADIO_EV_TICK, 0);
+    }
+}
+
+static void test_settings_no_card(void)
+{
+    printf("I (state) настройки, когда писать некуда\n");
+
+    fake_storage_reset();
+    ipradio_state_init();
+    ticks(20);
+
+    fake_storage_set_ready(false);
+    int calls = fake_storage_settings_calls();
+    post(IPRADIO_EV_VOLUME_SET, 63);
+    ticks(60);
+    check(fake_storage_raw()->settings.volume == 63,
+          "без карты: громкость в памяти обновлена");
+    check(fake_storage_settings_calls() == calls + 1,
+          "без карты: одна попытка, а не каждые шесть секунд");
+
+    fake_storage_set_ready(true);
+    fake_storage_fail_writes(true);
+    calls = fake_storage_settings_calls();
+    post(IPRADIO_EV_VOLUME_SET, 64);
+    ticks(60);
+    check(fake_storage_settings_calls() > calls + 1,
+          "карта есть, запись не прошла: пробуем ещё");
+    fake_storage_fail_writes(false);
+    ticks(10);
+    calls = fake_storage_settings_calls();
+    ticks(60);
+    check(fake_storage_settings_calls() == calls, "записалось - успокоились");
+}
+
+/* ------------------------------------------------------------------ *
  *  Запуск
  * ------------------------------------------------------------------ */
 
@@ -382,6 +427,7 @@ bool test_state_run(void)
     test_preset_hold();
     test_preset_edited();
     test_net_preset_from_fm();
+    test_settings_no_card();
 
     if (s_fail == 0) {
         printf("W (state) === сошлось всё: %d проверок ===\n", s_pass);
