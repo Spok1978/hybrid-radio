@@ -220,7 +220,11 @@ esp_err_t ipradio_net_init(void)
     if (esp_wifi_get_config(WIFI_IF_STA, &wc) == ESP_OK &&
         wc.sta.ssid[0] != '\0') {
         s_have_credentials = true;
-        ESP_LOGI(TAG, "сохранённая сеть: %s", (char *) wc.sta.ssid);
+        /* Не "%s": в 32-знаковом имени нуля нет, и в журнал попал бы
+         * пароль - он лежит в структуре следом (ревью, R-11). */
+        ESP_LOGI(TAG, "сохранённая сеть: %.*s",
+                 (int) strnlen((const char *) wc.sta.ssid, sizeof(wc.sta.ssid)),
+                 (const char *) wc.sta.ssid);
         ESP_ERROR_CHECK(esp_wifi_start());
         s_wifi_started = true;
     } else {
