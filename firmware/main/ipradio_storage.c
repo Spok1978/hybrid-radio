@@ -89,16 +89,34 @@ static bool            s_next_is_b;    /* куда писать в следую�
  *  Файлы
  * ------------------------------------------------------------------ */
 
-static char *read_whole_file(const char *path)
+/* Чем кончилось чтение копии. «Файла нет» и «карта не отдала» - вещи
+ * разные: во втором случае станции на месте, и писать поверх них
+ * умолчания нельзя (ревью, R-02). */
+typedef enum {
+    COPY_OK,        /* прочитана и прошла проверку                      */
+    COPY_ABSENT,    /* файла нет: новая карта                           */
+    COPY_SPOILED,   /* прочитана целиком, но содержимое негодное        */
+    COPY_IO_ERROR,  /* прочитать не удалось: карта или нехватка памяти  */
+} copy_state_t;
+
+/* COPY_OK здесь значит только «файл прочитан целиком». */
+static copy_state_t read_whole_file(const char *path, char **out)
 {
+    *out = NULL;
+
     FILE *f = fopen(path, "rb");
     if (!f) {
-        return NULL;
+        return (errno == ENOENT) ? COPY_ABSENT : COPY_IO_ERROR;
     }
 
-    fseek(f, 0, SEEK_END);
-    long size = ftell(f);
-    fseek(f, 0, SEEK_SET);
+    long size = -1;
+    if (fseek(f, 0, SEEK_END) == 0) {
+        size = ftell(f);
+    }
+    if (size < 0 || fseek(f, 0, SEEK_SET) != 0) {
+        fclose(f);
+        return COPY_IO_ERROR;
+    }
 
     /* Потолок по РЕАЛЬНОМУ размеру, а не «на всякий случай».
      *
@@ -107,28 +125,61 @@ static char *read_whole_file(const char *path)
      * шестьдесят четыре означали, что при испорченной таблице
      * файлов мы поверим любому вранью ftell и выделим под него
      * память. */
-    if (size <= 0 || size > 16 * 1024) {
+    if (size == 0 || size > 16 * 1024) {
         fclose(f);
-        return NULL;
+        return COPY_SPOILED;
     }
 
     char *buf = malloc((size_t) size + 1);
     if (!buf) {
         fclose(f);
-        return NULL;
+        return COPY_IO_ERROR;
     }
 
     size_t got = fread(buf, 1, (size_t) size, f);
     fclose(f);
+    if (got != (size_t) size) {
+        free(buf);
+        return COPY_IO_ERROR;
+    }
     buf[got] = '\0';
-    return buf;
+    *out = buf;
+    return COPY_OK;
+}
+
+/* Прочитать и проверить одну копию хранилища. */
+static copy_state_t read_copy(const char *path, ipradio_store_t *out,
+                              uint32_t *generation)
+{
+    char *text;
+    copy_state_t st = read_whole_file(path, &text);
+    if (st == COPY_OK && !ipradio_store_parse(text, out, generation)) {
+        st = COPY_SPOILED;
+    }
+    free(text);
+    return st;
+}
+
+/* Убрать испорченную копию под другое имя, чтобы её можно было разобрать
+ * на компьютере. Прежняя отложенная при этом пропадает. */
+static bool set_aside(const char *path, const char *aside)
+{
+    if (unlink(aside) != 0 && errno != ENOENT) {
+        return false;
+    }
+    if (rename(path, aside) != 0) {
+        return false;
+    }
+    ESP_LOGW(TAG, "испорченный %s сохранён как %s", path, aside);
+    return true;
 }
 
 /* На карте лежит ровно то, что просили записать? */
 static bool file_matches(const char *path, const char *text)
 {
-    char *back = read_whole_file(path);
-    bool same = back && strcmp(back, text) == 0;
+    char *back;
+    bool same = read_whole_file(path, &back) == COPY_OK &&
+                strcmp(back, text) == 0;
     free(back);
     return same;
 }
@@ -328,18 +379,10 @@ esp_err_t ipradio_storage_init(void)
      * задачи, делить их не с кем. */
     static EXT_RAM_BSS_ATTR ipradio_store_t a, b;
     uint32_t gen_a = 0, gen_b = 0;
-    bool ok_a = false, ok_b = false;
-
-    char *text = read_whole_file(FILE_A);
-    if (text) {
-        ok_a = ipradio_store_parse(text, &a, &gen_a);
-        free(text);
-    }
-    text = read_whole_file(FILE_B);
-    if (text) {
-        ok_b = ipradio_store_parse(text, &b, &gen_b);
-        free(text);
-    }
+    copy_state_t st_a = read_copy(FILE_A, &a, &gen_a);
+    copy_state_t st_b = read_copy(FILE_B, &b, &gen_b);
+    bool ok_a = (st_a == COPY_OK);
+    bool ok_b = (st_b == COPY_OK);
 
     if (ok_a && (!ok_b || gen_a >= gen_b)) {
         s_store = a;
@@ -351,8 +394,23 @@ esp_err_t ipradio_storage_init(void)
         s_generation = gen_b;
         s_next_is_b = false;
         ESP_LOGW(TAG, "копия A не читается, взята B, поколение %" PRIu32, gen_b);
+    } else if (st_a == COPY_IO_ERROR || st_b == COPY_IO_ERROR) {
+        /* Станции могут быть целы, просто сейчас не читаются. Пишем
+         * поверх - потеряем их насовсем. Поэтому до перезапуска карту
+         * не трогаем вовсе (решение автора 2026-12). */
+        ESP_LOGE(TAG, "карта не читается — работаем без неё, "
+                      "запись запрещена до перезапуска");
+        s_ready = false;
+        return ESP_FAIL;
     } else {
-        ESP_LOGW(TAG, "обе копии недоступны — начинаем с умолчаний");
+        if ((st_a == COPY_SPOILED && !set_aside(FILE_A, FILE_A ".bad")) ||
+            (st_b == COPY_SPOILED && !set_aside(FILE_B, FILE_B ".bad"))) {
+            ESP_LOGE(TAG, "испорченные файлы отложить не удалось — "
+                          "запись запрещена до перезапуска");
+            s_ready = false;
+            return ESP_FAIL;
+        }
+        ESP_LOGW(TAG, "годных копий на карте нет — начинаем с умолчаний");
         s_generation = 0;
         s_next_is_b = false;
         ipradio_storage_save(&s_store);   /* создать дефолтную */
@@ -397,6 +455,12 @@ void ipradio_storage_shutdown(void)
  * УЖЕ ВЗЯТ вызывающим. */
 static esp_err_t save_locked(void)
 {
+    /* Единственное место, откуда пишут на карту, - здесь и сторож:
+     * карты нет, она не читается или уже отмонтирована. */
+    if (!s_ready) {
+        return ESP_ERR_NOT_FOUND;
+    }
+
     s_generation++;
 
     char *payload = ipradio_store_build(&s_store, s_generation);

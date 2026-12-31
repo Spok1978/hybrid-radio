@@ -441,6 +441,79 @@ static void test_power_cut(void)
     check(ok, "прежние станции пережили обрыв на любом шаге");
 }
 
+/* R-02. */
+static void test_read_errors(void)
+{
+    printf("I (storage) сбой чтения при включении\n");
+
+    /* Одна копия не читается - есть вторая. */
+    good_card();
+    s_bad_read = FILE_A;
+    ipradio_storage_init();
+    check(has_station(1, "Первая"), "не читается A: взята B");
+
+    /* Обе не читаются из-за карты: писать нельзя. */
+    static const char *const HOW[] = { "ошибка карты", "короткое чтение",
+                                       "нет памяти" };
+    for (int how = 0; how < 3; how++) {
+        char msg[160];
+        good_card();
+        /* Одна испорчена, вторая не читается: самый опасный случай -
+         * в непрочитанной могут быть станции. */
+        t_find(FILE_B)->data[40] ^= 1;
+        if (how == 0) s_bad_read       = FILE_A;
+        if (how == 1) s_short_read     = FILE_A;
+        if (how == 2) s_bad_malloc_for = FILE_A;
+        ipradio_storage_init();
+
+        snprintf(msg, sizeof(msg), "%s: запись запрещена", HOW[how]);
+        check(!ipradio_storage_ready() &&
+              put_station(5, "Чужая") != ESP_OK, msg);
+        ipradio_settings_t set;
+        ipradio_storage_get_settings(&set);
+        snprintf(msg, sizeof(msg), "%s: и для настроек тоже", HOW[how]);
+        check(ipradio_storage_save_settings(&set) != ESP_OK, msg);
+        snprintf(msg, sizeof(msg), "%s: работаем с умолчаниями", HOW[how]);
+        check(set.last_freq_khz == 102500 && !has_station(1, "Первая"), msg);
+        reboot();
+        snprintf(msg, sizeof(msg), "%s: после перезапуска станции вернулись",
+                 HOW[how]);
+        check(has_station(1, "Первая"), msg);
+    }
+}
+
+static void test_both_spoiled(void)
+{
+    printf("I (storage) обе копии испорчены\n");
+
+    good_card();
+    t_find(FILE_A)->data[40] ^= 1;
+    t_find(FILE_B)->data[40] ^= 1;
+    char was_a[64];
+    memcpy(was_a, t_find(FILE_A)->data, sizeof(was_a));
+
+    ipradio_storage_init();
+    check(ipradio_storage_ready(), "прибор работает, карта доступна");
+    check(!has_station(1, "Первая"), "начали с умолчаний");
+    t_file_t *a = t_find(MOUNT_POINT "/ipradio.json.bad");
+    t_file_t *b = t_find(MOUNT_POINT "/ipradio.bak.bad");
+    check(a && memcmp(a->data, was_a, sizeof(was_a)) == 0,
+          "испорченная A сохранена под другим именем");
+    check(b != NULL, "испорченная B тоже");
+    check(put_station(1, "Новая") == ESP_OK, "новая запись проходит");
+    reboot();
+    check(has_station(1, "Новая"), "и переживает перезапуск");
+
+    /* Отложить не вышло - не затираем. */
+    good_card();
+    t_find(FILE_A)->data[40] ^= 1;
+    t_find(FILE_B)->data[40] ^= 1;
+    s_fail_rename = true;
+    ipradio_storage_init();
+    check(!ipradio_storage_ready() && t_find(FILE_A) && t_find(FILE_B),
+          "отложить не удалось: файлы не тронуты, запись запрещена");
+}
+
 int main(void)
 {
     printf("W (storage) === настоящее хранилище на поддельной карте ===\n");
@@ -448,6 +521,8 @@ int main(void)
     test_plain();
     test_write_errors();
     test_power_cut();
+    test_read_errors();
+    test_both_spoiled();
 
     if (s_fail == 0) {
         printf("W (storage) === сошлось всё: %d проверок ===\n", s_pass);
