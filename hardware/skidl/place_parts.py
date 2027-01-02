@@ -97,7 +97,9 @@ def kicad_pin_nets():
     свободных выводов. С любыми другими именами DRC-сверка со схемой даёт
     net_conflict (проверено 2026-10-08)."""
     cli = Path(os.environ["LOCALAPPDATA"]) / "Programs/KiCad/10.0/bin/kicad-cli.exe"
-    out = Path(tempfile.gettempdir()) / "carrier_from_sch.xml"
+    # Свой файл у каждого процесса: два прогона сразу читали чужой нетлист, детали
+    # оставались без цепей (2027-01-02, три платы одновременно)
+    out = Path(tempfile.gettempdir()) / f"carrier_from_sch_{BOARD}_{os.getpid()}.xml"
     subprocess.run([str(cli), "sch", "export", "netlist", "--format", "kicadxml",
                     "-o", str(out), str(SCH)], check=True, capture_output=True)
     nets = {}
@@ -290,7 +292,7 @@ def main():
 
     board.Save(str(PCB))
     import json
-    tmp = Path(tempfile.gettempdir()) / f"refs_{BOARD}.json"
+    tmp = Path(tempfile.gettempdir()) / f"refs_{BOARD}_{os.getpid()}.json"
     tmp.write_text(json.dumps(ref_pos), encoding="utf-8")
     r = subprocess.run([sys.executable, __file__, BOARD, "--refs", str(tmp), "--pcb", str(PCB)],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")

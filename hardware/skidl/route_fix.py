@@ -6,7 +6,8 @@
    залитая зона), - отрезок удаляется; повторяется, пока такие есть. Такой
    отрезок соединения не несёт: удаление связность не меняет.
    Rev 6, попытка 2: выход krt_stubs U3-2 (I2C_SCL, F.Cu, 2,0 мм) роутер
-   не использовал - DRC track_dangling, layout_review R3.
+   не использовал - DRC track_dangling, layout_review R3. Заданные отводы
+   земли (krt_fans, /GND) не трогаются: их конец - в будущей заливке.
 2. Конец на краю своей площадки: конец не внутри площадки (HitTest 0), но
    в пределах EDGE_TOL от неё - добавляется отрезок той же ширины и слоя до
    центра площадки. Rev 6: +3V3_ESP у R16-2 (расстояние до центра = радиус
@@ -31,9 +32,11 @@ import pcbnew
 
 sys.path.insert(0, str(Path(__file__).parent))
 from boards import BOARDS  # noqa: E402
+from candidate import require_candidate  # noqa: E402
 
 BOARD = sys.argv[1] if len(sys.argv) > 1 else "signal"
 PCB = Path(__file__).resolve().parents[1] / "kicad" / BOARD / f"{BOARD}.kicad_pcb"
+X0, Y0 = 50.0, 50.0  # левый верхний угол контура (make_board.py)
 EDGE_TOL = 0.02     # мм: конец «на краю» площадки
 SAME = 0.001        # мм: совпадение точек
 
@@ -92,9 +95,20 @@ def main():
                 return True
         return other(s, x, y)
 
+    # Отводы земли из krt_fans кончаются в будущей заливке, её на этом шаге ещё нет:
+    # раньше шаг снимал их как висящие (15 отрезков сигнальной платы, 2027-01-02),
+    # и J3-13, J3-19, J10-2 оставались без спиц - DRC starved_thermal
+    planned = {(net, lay, frozenset(((round(X0 + xa, 2), round(Y0 + ya, 2)), (round(X0 + xb, 2), round(Y0 + yb, 2)))))
+               for net, lay, pts, *_w in BOARDS[BOARD].get("krt_fans", []) if net == "/GND"
+               for (xa, ya), (xb, yb) in zip(pts, pts[1:])}
+
+    def keep(s):
+        return (s["name"], s["lname"], frozenset((round(x, 2), round(y, 2)) for x, y in (s["a"], s["b"]))) in planned
+
     alive, removed = list(segs), []
     while True:
-        dead = [s for s in alive if not touched(s, *s["a"], alive) or not touched(s, *s["b"], alive)]
+        dead = [s for s in alive if not keep(s)
+                and (not touched(s, *s["a"], alive) or not touched(s, *s["b"], alive))]
         if not dead:
             break
         removed += dead
@@ -150,4 +164,5 @@ def main():
 
 
 if __name__ == "__main__":
+    require_candidate()
     main()

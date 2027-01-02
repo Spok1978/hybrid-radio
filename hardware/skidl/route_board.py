@@ -33,6 +33,7 @@ FREEROUTING = Path(r"C:\Users\telen\tools\freerouting\freerouting-2.5.0.jar")
 
 sys.path.insert(0, str(Path(__file__).parent))
 from boards import BOARDS, layers_of, plated, top_solderable  # noqa: E402
+from candidate import require_candidate  # noqa: E402
 
 LAYERS = layers_of(BOARD)
 PLATED = plated(BOARD)      # фабричная плата: выводы и переходы соединяют слои сами
@@ -208,15 +209,19 @@ def dense_gnd_only(text):
 
 def strip_copper(pcb):
     """Удалить из .kicad_pcb верхнеуровневые (segment/arc/via/zone ...)."""
-    return strip_top(pcb, lambda head: re.match(r"\((segment|arc|via|zone)[\s(]", head))
+    # Запретная зона (rule area) - тоже (zone ...), но с (keepout ...): это
+    # ограничение, а не медь, снимать нельзя (проверка 2027-01-02, п. 6)
+    return strip_top(pcb, lambda head: re.match(r"\((segment|arc|via|zone)[\s(]", head)
+                     and not (head.startswith("(zone") and "(keepout" in head))
 
 
 def strip_top(pcb, match):
     """Удалить из .kicad_pcb верхнеуровневые элементы, для текста которых
     match(...) истинно. Текстом, не через pcbnew."""
-    text = pcb.read_text(encoding="utf-8")
-    if "\r\n" in text:
-        sys.exit(f"{pcb}: переводы строк CRLF, KiCad пишет LF — файл правился вручную?")
+    # Байтами: read_text/write_text на Windows сами меняют переводы строк, прежняя
+    # проверка на CRLF никогда не срабатывала (аудит 2027-01-02, F16). KiCad под
+    # Windows пишет CRLF, в git плата с LF - приводим к LF.
+    text = pcb.read_bytes().decode("utf-8").replace("\r\n", "\n")
     out, i, depth, start, n = [], 0, 0, None, 0
     keep_from = 0
     in_str = False
@@ -245,7 +250,7 @@ def strip_top(pcb, match):
             depth -= 1
         i += 1
     out.append(text[keep_from:])
-    pcb.write_text("".join(out), encoding="utf-8")
+    pcb.write_bytes("".join(out).encode("utf-8"))
     return n
 
 
@@ -303,8 +308,10 @@ def main():
                        capture_output=True, text=True, encoding="utf-8", errors="replace",
                        timeout=1800)
     (WORK / "freerouting.log").write_text(r.stdout + r.stderr, encoding="utf-8")
-    if not ses.exists():
-        sys.exit(f"Freerouting не выдал .ses (код {r.returncode}), лог: {WORK / 'freerouting.log'}")
+    # Файл .ses при ненулевом коде - недоделанный: не загружать (проверка 2027-01-02, п. 3)
+    if r.returncode or not ses.exists():
+        sys.exit(f"Freerouting: код {r.returncode}, .ses {'есть' if ses.exists() else 'нет'}, "
+                 f"лог: {WORK / 'freerouting.log'}")
 
     # Загрузка .ses — в отдельном процессе: в этой сборке объекты pcbnew после
     # Remove/Save в том же процессе «пустеют» (SwigPyObject без Save, 2026-10-08).
@@ -316,7 +323,9 @@ def main():
     r = subprocess.run([sys.executable, __file__, BOARD, "--widen"], capture_output=True,
                        text=True, encoding="utf-8", errors="replace")
     out = (r.stdout + r.stderr).strip()
-    print(out.splitlines()[-1] if out else f"--widen: пустой вывод, код {r.returncode}")
+    if r.returncode or not out:
+        sys.exit(f"--widen: ошибка {r.returncode}: {out[-300:]}")
+    print(out.splitlines()[-1])
     # chamfer() за проход срезает у отрезка только один угол: отрезок с углами
     # на обоих концах оставался с прямым углом (3 угла 90° на сигнальной плате,
     # board_report.py, 2026-11-18). Повторные проходы - отдельными процессами.
@@ -324,7 +333,7 @@ def main():
         r = subprocess.run([sys.executable, __file__, BOARD, "--chamfer"], capture_output=True,
                            text=True, encoding="utf-8", errors="replace")
         m = re.search(r"срезано углов: (\d+)", r.stdout or "")
-        if not m:
+        if r.returncode or not m:
             sys.exit(f"--chamfer: ошибка {r.returncode}: {(r.stderr or '')[-300:]}")
         if m.group(1) == "0":
             break
@@ -353,23 +362,29 @@ def fit_class_widths():
         sys.exit(f"--classwiden: ошибка {r.returncode}: {(r.stderr or '')[-400:]}")
     orig = json.loads(state.read_text(encoding="utf-8"))
     rpt = WORK / "drc_widen.json"
-    subprocess.run([str(cli), "pcb", "drc", "--format", "json", "--severity-error", "-o", str(rpt), str(PCB)],
-                   capture_output=True)
+    rpt.unlink(missing_ok=True)     # не разобрать отчёт прошлого прогона
+    r = subprocess.run([str(cli), "pcb", "drc", "--format", "json", "--severity-error", "-o", str(rpt), str(PCB)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode or not rpt.is_file():
+        sys.exit(f"kicad-cli drc: код {r.returncode}: {((r.stdout or '') + (r.stderr or ''))[-300:]}")
     bad = set()
     for v in json.loads(rpt.read_text(encoding="utf-8")).get("violations", []):
         if v["type"] in WIDEN_BLOCKERS:
             bad.update(i["uuid"] for i in v["items"] if i["uuid"] in orig)
     if bad:
         (WORK / "class_revert.json").write_text(json.dumps({u: orig[u] for u in bad}), encoding="utf-8")
-        subprocess.run([sys.executable, __file__, BOARD, "--revert", str(WORK / "class_revert.json")],
-                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run([sys.executable, __file__, BOARD, "--revert", str(WORK / "class_revert.json")],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode:
+            sys.exit(f"--revert: ошибка {r.returncode}: {(r.stderr or '')[-300:]}")
     print(f"до ширины класса расширено отрезков: {len(orig) - len(bad)}, "
           f"оставлено узкими из-за зазоров: {len(bad)}")
 
 
 def class_widen(state_path):
     import json
-    from make_boards import CLASSES
+    from make_boards import rules_of
+    classes = rules_of(BOARD)["classes"]     # ширины этой платы, а не общие (F06)
     board = pcbnew.LoadBoard(str(PCB))
     orig = {}
     for t in board.GetTracks():
@@ -377,7 +392,7 @@ def class_widen(state_path):
             continue
         if LAYERS == 2 and not PLATED and t.GetNetname() == "/GND":
             continue        # дорожки GND двусторонней платы - 0,6 мм намеренно (dense_gnd_only)
-        want = pcbnew.FromMM(CLASSES.get(t.GetNetClassName(), CLASSES["Default"]))
+        want = pcbnew.FromMM(classes.get(t.GetNetClassName(), classes["Default"]))
         if t.GetWidth() < want:
             orig[t.m_Uuid.AsString()] = t.GetWidth()
             t.SetWidth(want)
@@ -453,6 +468,31 @@ def chamfer(board, tracks):
     for f in board.GetFootprints():
         for p in f.Pads():
             blocked.add((round(p.GetPosition().x / 1000) * 1000, round(p.GetPosition().y / 1000) * 1000))
+    # Угол, которого касается ещё что-то той же цепи, резать нельзя: срез уводит
+    # медь и рвёт цепь (сигнальная, 2027-01-02: +3V3_ESP у (46,1; 37,1) - конец
+    # третьей дорожки стоял в 0,14 мм от угла, KiCad считал их соединёнными).
+    pads = {}
+    for f in board.GetFootprints():
+        for p in f.Pads():
+            pads.setdefault(p.GetNetCode(), []).append(p)
+    vias = [(v.GetNetCode(), v.GetPosition().x, v.GetPosition().y, v.GetWidth(pcbnew.F_Cu) / 2)
+            for v in board.GetTracks() if v.GetClass() == "PCB_VIA"]
+
+    def touched(x, y, layer, net, own, half):
+        if any(n == net and math.hypot(vx - x, vy - y) < r + half for n, vx, vy, r in vias):
+            return True
+        if any(p.IsOnLayer(layer) and p.HitTest(pcbnew.VECTOR2I(int(x), int(y)), int(half)) for p in pads.get(net, ())):
+            return True
+        for t in tracks:
+            if t.GetNetCode() != net or t.GetLayer() != layer or id(t) in own:
+                continue
+            a, b = t.GetStart(), t.GetEnd()
+            dx, dy = b.x - a.x, b.y - a.y
+            u = max(0.0, min(1.0, ((x - a.x) * dx + (y - a.y) * dy) / ((dx * dx + dy * dy) or 1)))
+            if t.GetLength() >= pcbnew.FromMM(0.05) and math.hypot(a.x + u * dx - x, a.y + u * dy - y) < half + t.GetWidth() / 2:
+                return True
+        return False
+
     jobs, used = [], set()
     for (x, y, layer, net), lst in ends.items():
         if len(lst) != 2 or (x, y) in blocked:
@@ -468,7 +508,7 @@ def chamfer(board, tracks):
         if la < pcbnew.FromMM(0.05) or lb < pcbnew.FromMM(0.05):
             continue                  # вырожденный отрезок — угол не определён
         ang = math.degrees(math.acos(max(-1.0, min(1.0, (ax * bx + ay * by) / la / lb))))
-        if ang > 91:
+        if ang > 91 or touched(x, y, layer, net, {id(t1), id(t2)}, min(t1.GetWidth(), t2.GetWidth()) / 2):
             continue
         c = min(pcbnew.FromMM(1.0), 0.45 * la, 0.45 * lb)
         pa = pcbnew.VECTOR2I(int(x + ax / la * c), int(y + ay / la * c))
@@ -620,6 +660,7 @@ def fix_acute_tees(board, tracks, d_mm=1.0):
 
 
 if __name__ == "__main__":
+    require_candidate()
     if "--import" in sys.argv:
         import_ses()
     elif "--tees" in sys.argv:

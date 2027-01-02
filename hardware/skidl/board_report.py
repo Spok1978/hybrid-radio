@@ -18,17 +18,43 @@ from pathlib import Path
 import pcbnew
 
 sys.path.insert(0, str(Path(__file__).parent))
-from make_boards import CLASSES  # noqa: E402
+from make_boards import rules_of  # noqa: E402
 
 BOARD = sys.argv[1] if len(sys.argv) > 1 else "power"
 FOLDER = Path(__file__).resolve().parents[1] / "kicad" / BOARD
 PCB = FOLDER / f"{BOARD}.kicad_pcb"
 T = pcbnew.ToMM
+CLASSES = rules_of(BOARD)["classes"]     # ширины этой платы, а не общие (аудит 2027-01-02, F06)
 
 
 def ref_key(ref):
     m = re.match(r"([A-Z]+)(\d+)", ref)
     return (m.group(1), int(m.group(2))) if m else (ref, 0)
+
+
+NECK_MAX = 3.0      # мм: база §8 п. 7 - «сужений силовых цепей длиннее 3 мм нет»
+
+
+def long_necks(tracks):
+    """Сужения силовых цепей, идущие подряд (концами друг к другу), длиннее NECK_MAX:
+    [(цепь, длина, наименьшая ширина, середина самого длинного отрезка)]."""
+    left, out = list(tracks), []
+    while left:
+        group = [left.pop()]
+        for g in group:                     # список растёт, пока находятся соседи
+            pts = [(q.x, q.y) for q in (g.GetStart(), g.GetEnd())]
+            for t in left[:]:
+                if (t.GetNetCode() == g.GetNetCode() and t.GetLayer() == g.GetLayer()
+                        and any(math.hypot(q.x - x, q.y - y) < 2000 for q in (t.GetStart(), t.GetEnd()) for x, y in pts)):
+                    left.remove(t)
+                    group.append(t)
+        length = sum(T(t.GetLength()) for t in group)
+        if length > NECK_MAX:
+            m = max(group, key=lambda t: t.GetLength())
+            s, e = m.GetStart(), m.GetEnd()
+            out.append((m.GetNetname(), length, min(T(t.GetWidth()) for t in group),
+                        (T(s.x + e.x) / 2, T(s.y + e.y) / 2)))
+    return out
 
 
 def main():
@@ -66,6 +92,10 @@ def main():
             print(f"  {t.GetNetname():12} {T(t.GetWidth()):g} вместо {want:g} мм, длина {T(t.GetLength()):.2f} мм, "
                   f"({T(s.x) - ox:.1f}; {T(s.y) - oy:.1f}) - ({T(e.x) - ox:.1f}; {T(e.y) - oy:.1f})")
     print("  нет" if not n else f"  всего: {n}")
+    long = long_necks([t for t in tracks if t.GetNetClassName().startswith("POWER")
+                       and T(t.GetWidth()) < CLASSES.get(t.GetNetClassName(), 0) - 1e-6])
+    for net, length, w, (x, y) in long:
+        print(f"  СУЖЕНИЕ ДЛИННЕЕ {NECK_MAX:g} мм: {net} {length:.1f} мм подряд, до {w:g} мм, у ({x:.1f}; {y:.1f})")
 
     # Углы: точка, где сходятся ровно два отрезка одной цепи и нет площадки или
     # перехода (там угол закрыт их медью). Огрызки короче 0,05 мм, которые
@@ -131,7 +161,8 @@ def main():
     bom.write_text("ref;value;footprint\n" + "".join(f"{r};{v};{fp}\n" for r, v, fp in rows),
                    encoding="utf-8", newline="\n")
     print(f"\n{bom}: строк {len(rows)}")
+    return 1 if long else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

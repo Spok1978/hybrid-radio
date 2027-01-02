@@ -31,6 +31,7 @@ import pcbnew
 
 sys.path.insert(0, str(Path(__file__).parent))
 from boards import BOARDS, layers_of, top_joins_layers  # noqa: E402
+from candidate import require_candidate  # noqa: E402
 
 BOARD = sys.argv[1] if len(sys.argv) > 1 else "signal"
 PCB = Path(__file__).resolve().parents[1] / "kicad" / BOARD / f"{BOARD}.kicad_pcb"
@@ -396,4 +397,5 @@ def main():
 
 
 if __name__ == "__main__":
+    require_candidate()
     main()

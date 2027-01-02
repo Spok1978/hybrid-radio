@@ -77,6 +77,8 @@ GND и висящие переходы. Поэтому route_planes.py конв�
 """
 
 import fnmatch
+import json
+import math
 import os
 import re
 import shutil
@@ -93,12 +95,14 @@ HERE = Path(__file__).resolve().parent
 KICAD = HERE.parent / "kicad"
 PCB = KICAD / BOARD / f"{BOARD}.kicad_pcb"
 WORK = KICAD / BOARD / "route"
+HARDWARE = KICAD.parent
 KRT = Path(r"C:\Users\telen\tools\KiCadRoutingTools")
 KRT_PY = KRT / ".venv" / "Scripts" / "python.exe"
 ROUTER = KRT / "app" / "plugins" / "py_router"
 
 sys.path.insert(0, str(HERE))
 from boards import BOARDS, layers_of, plated  # noqa: E402
+from candidate import require_candidate  # noqa: E402
 from route_board import strip_copper  # noqa: E402
 from make_boards import PATTERNS, rules_of  # noqa: E402
 
@@ -185,14 +189,55 @@ def krt(script, *args):
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
+def under_pad(block, net, board, cache, refs):
+    """Дорожка или переход ближе зазора к чужой площадке переставленных деталей refs
+    (площадка - прямоугольником, у круглой это с запасом по углам)."""
+    if not cache:
+        cache.append(board)
+        cache.append([(p.GetNetname(), {board.GetLayerName(k) for k in (pcbnew.F_Cu, pcbnew.B_Cu) if p.IsOnLayer(k)},
+                       *(pcbnew.ToMM(v) for v in (b.GetLeft(), b.GetTop(), b.GetRight(), b.GetBottom())))
+                      for f in board.GetFootprints() if f.GetReference() in refs
+                      for p in f.Pads() for b in [p.GetBoundingBox()]])
+    pts = [tuple(map(float, m)) for m in re.findall(r"\((?:start|mid|end|at) ([-\d.]+) ([-\d.]+)", block)]
+    half = float(re.search(r"\((?:width|size) ([\d.]+)", block).group(1)) / 2 + CLEAR - 0.01
+    lay = re.search(r'\(layer "([^"]+)"\)', block)
+    steps = max(1, int(max(math.dist(pts[0], q) for q in pts) / 0.1))
+    way = [(a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps)
+           for a, b in zip(pts, pts[1:] or pts) for i in range(steps + 1)]
+    return any(n != net and (lay is None or lay.group(1) in on)
+               and any(math.hypot(max(l - x, x - r, 0), max(t - y, y - b, 0)) < half for x, y in way)
+               for n, on, l, t, r, b in cache[1])
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    require_candidate()
     cfg = BOARDS[BOARD]
     layers = cfg.get("krt_layers", ["B.Cu"])
     if layers_of(BOARD) == 1 and layers != ["B.Cu"]:
         sys.exit("односторонняя плата: krt_layers - только B.Cu")
     if len(layers) > 1 and not plated(BOARD):
         sys.exit("трассировка на двух слоях - только для металлизированной платы (boards.py, plated)")
+    # Местная переразводка (run_board.py --local): заново ведутся только названные
+    # цепи, дорожки остальных берутся с прежней платы как есть и не сдвигаются
+    local, kept, kept_board = None, [], []
+    if (HARDWARE / "LOCAL.json").is_file():
+        local = json.loads((HARDWARE / "LOCAL.json").read_text(encoding="utf-8"))
+        local, moved = local["цепи"], set(local["детали"])
+        old = (HARDWARE / "LOCAL.kicad_pcb").read_text(encoding="utf-8").replace("\r\n", "\n")
+        for b in top_blocks(old, ("(segment", "(arc", "(via")):
+            net = re.search(r'\(net "([^"]*)"\)', b)
+            if not net:
+                sys.exit("местная переразводка: у дорожки прежней платы не читается цепь")
+            if net.group(1) not in local and net.group(1) not in GROUND:
+                kept.append((net.group(1), b))
+        # Прежняя дорожка, на которую встала переставленная деталь, - тоже заново
+        now = pcbnew.LoadBoard(str(PCB))
+        hit = {n for n, b in kept if under_pad(b, n, now, kept_board, moved)}
+        if hit:
+            print(f"местная переразводка: деталь встала на прежние дорожки, ведутся заново: {', '.join(sorted(hit))}")
+            local += sorted(hit)
+        kept = [b for n, b in kept if n not in hit]
     print(f"снято прежней меди (дорожки, заливки): {strip_copper(PCB)}")
     board = pcbnew.LoadBoard(str(PCB))
     rects = []
@@ -209,11 +254,18 @@ def main():
     # эти цепи - первыми, в заданном порядке, остальные - по алфавиту
     first = [n for n in cfg.get("krt_first", []) if n in nets]
     nets = first + [n for n in nets if n not in first]
-    stubs = []
+    if local is not None:
+        if set(local) - set(nets):
+            sys.exit(f"местная переразводка: нет таких цепей: {', '.join(sorted(set(local) - set(nets)))}")
+        nets = [n for n in nets if n in local]
+        print(f"местная переразводка: цепей {len(nets)}; прежних элементов меди оставлено: {len(kept)}")
+    stubs = list(kept)
     for ref, num, dx, dy, *lay in cfg.get("krt_stubs", []):
         width = lay[1] if len(lay) > 1 else TRACK
         pad = next(p for f in board.GetFootprints() if f.GetReference() == ref
                    for p in f.Pads() if p.GetNumber() == num)
+        if local is not None and pad.GetNetname() not in local:
+            continue                        # выход уже есть в прежней меди
         x, y = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
         stubs.append(f'\t(segment\n\t\t(start {x:.4f} {y:.4f})\n\t\t(end {x + dx:.4f} {y + dy:.4f})\n'
                      f'\t\t(width {width})\n\t\t(layer "{lay[0] if lay else "F.Cu"}")\n'
@@ -225,6 +277,8 @@ def main():
     cur = WORK / "a0.kicad_pcb"
     text, cut = jumper_pads_unnetted(PCB.read_text(encoding="utf-8").replace("\r\n", "\n"))
     for net, lay, pts, *fw in cfg.get("krt_fans", []):
+        if local is not None and net not in local and net not in GROUND:
+            continue
         for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
             stubs.append(f'\t(segment\n\t\t(start {X0 + xa:.4f} {Y0 + ya:.4f})\n\t\t(end {X0 + xb:.4f} {Y0 + yb:.4f})\n'
                          f'\t\t(width {fw[0] if fw else TRACK})\n\t\t(layer "{lay}")\n'
@@ -239,6 +293,13 @@ def main():
     # левого верхнего угла платы; без слоёв - все слои трассировки.
     extra = [(X0 + k[0], Y0 + k[1], X0 + k[2], Y0 + k[3], *(k[4:] or [" ".join(layers)]))
              for k in cfg.get("route_keepouts", [])]
+    # Запреты вокруг выводов (boards.py, "pad_keepouts"): (обозначение, площадка,
+    # полуширина, слои) - квадрат вокруг центра площадки, где бы деталь ни стояла.
+    for ref, num, half, lay in cfg.get("pad_keepouts", []):
+        c = next(p for f in board.GetFootprints() if f.GetReference() == ref
+                 for p in f.Pads() if p.GetNumber() == num).GetPosition()
+        x, y = pcbnew.ToMM(c.x), pcbnew.ToMM(c.y)
+        extra.append((x - half, y - half, x + half, y + half, lay))
     for i, (x0, y0, x1, y1, lay) in enumerate(rects + extra, 1):
         nxt = WORK / f"a{i}.kicad_pcb"
         code, out = krt("add_rule_area.py", cur, nxt, "--name", f"KO_{i}", "--layers", *lay.split(),
@@ -249,6 +310,7 @@ def main():
     print(f"запретных зон: вокруг медного текста {len(rects)}, своих (boards.py) {len(extra)}")
 
     routed = WORK / "routed.kicad_pcb"
+    routed.unlink(missing_ok=True)      # не принять плату прошлого прогона за новую
     t0 = time.time()
     opts = []
     if "krt_via_cost" in cfg:
@@ -300,7 +362,7 @@ def main():
         r = subprocess.run([sys.executable, str(HERE / "route_board.py"), BOARD, "--chamfer"],
                            capture_output=True, text=True, encoding="utf-8", errors="replace")
         k = re.search(r"срезано углов: (\d+)", r.stdout or "")
-        if not k:
+        if r.returncode or not k:
             sys.exit(f"--chamfer: ошибка {r.returncode}: {(r.stderr or '')[-300:]}")
         print(f"срезано углов: {k.group(1)}")
         if k.group(1) == "0":
@@ -310,7 +372,7 @@ def main():
     r = subprocess.run([sys.executable, str(HERE / "route_board.py"), BOARD, "--tees"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     k = re.search(r"острых Т-узлов исправлено: (\d+)", r.stdout or "")
-    if not k:
+    if r.returncode or not k:
         sys.exit(f"--tees: ошибка {r.returncode}: {(r.stderr or '')[-300:]}")
     print(f"острых Т-узлов исправлено: {k.group(1)}")
     raw = PCB.read_bytes()
