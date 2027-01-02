@@ -77,3 +77,7 @@ hardware/skidl/debug_clr.py
 hardware/skidl/route_power_ai.py
 hardware/skidl/stitch_gnd_loop.py
 hardware/skidl/stitch_gnd_power.py
+
+# board-dev: репозиторий открытый - чужие документы и профиль закрытого проекта только на ноутбуке
+board-dev/prompts-review/datasheets/
+board-dev/prompts-review/board-current-loop.md
